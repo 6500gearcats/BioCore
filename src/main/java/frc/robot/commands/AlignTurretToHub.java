@@ -4,12 +4,12 @@
 
 package frc.robot.commands;
 
-import edu.wpi.first.math.MathUtil;
-import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.geometry.Translation2d;
-import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
-import edu.wpi.first.wpilibj2.command.Command;
+import org.wpilib.math.util.MathUtil;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.geometry.Translation2d;
+import frc.robot.utility.Dashboard;
+import org.wpilib.command2.Command;
 import frc.robot.RobotStateMachine;
 import frc.robot.subsystems.turret.TurretConstants;
 import frc.robot.subsystems.turret.Turret;
@@ -36,7 +36,7 @@ public class AlignTurretToHub extends Command {
   // Called when the command is initially scheduled.
   @Override
   public void initialize() {
-    SmartDashboard.putBoolean("Aligned", false);
+    Dashboard.putBoolean("Aligned", false);
   }
 
   // Called every time the scheduler runs while the command is scheduled.
@@ -45,10 +45,10 @@ public class AlignTurretToHub extends Command {
     Pose2d currPose = m_StateMachine.getTurretPose();
     Translation2d errorFromPrev = prevPose.minus(currPose).getTranslation();
     double errorFromPrevRot = prevTurretRot - m_turret.getConvertedTurretPosition();
-    SmartDashboard.putNumber("errorFromPrev.getX", errorFromPrev.getX());
-    SmartDashboard.putNumber("errorFromPrev.getY", errorFromPrev.getY());
-    SmartDashboard.putNumber("errorFromPrevRobotRot", prevPose.minus(currPose).getRotation().getDegrees());
-    SmartDashboard.putNumber("errroFromPrevRot", errorFromPrevRot);
+    Dashboard.putNumber("errorFromPrev.getX", errorFromPrev.getX());
+    Dashboard.putNumber("errorFromPrev.getY", errorFromPrev.getY());
+    Dashboard.putNumber("errorFromPrevRobotRot", prevPose.minus(currPose).getRotation().getDegrees());
+    Dashboard.putNumber("errroFromPrevRot", errorFromPrevRot);
 
     Pose2d m_targetPose = m_StateMachine.getTargetPose(); // Get updating pose of target from state machine
 
@@ -57,12 +57,12 @@ public class AlignTurretToHub extends Command {
     Rotation2d turretAndRobot = m_StateMachine.getTurretPose().getRotation();
 
     Pose2d newTurretPose = new Pose2d(m_StateMachine.getTurretPose().getTranslation(), turretAndRobot);
-    SmartDashboard.putNumber("turretAndRobot", turretAndRobot.getDegrees());
-    SmartDashboard.putNumber("Dist to Tag", newTurretPose.getTranslation().getDistance(m_targetPose.getTranslation()));
+    Dashboard.putNumber("turretAndRobot", turretAndRobot.getDegrees());
+    Dashboard.putNumber("Dist to Tag", newTurretPose.getTranslation().getDistance(m_targetPose.getTranslation()));
 
-    Rotation2d turretToTargetAngle = robotToTarget.getAngle().minus(turretAndRobot); // angle of x and y difference
+    Rotation2d turretToTargetAngle = robotToTarget.getAngle().orElse(Rotation2d.ZERO).minus(turretAndRobot); // angle of x and y difference
                                                                                      // minue rotation between tag/robot
-    SmartDashboard.putNumber("turretError", turretToTargetAngle.getDegrees());
+    Dashboard.putNumber("turretError", turretToTargetAngle.getDegrees());
 
     // Absolute encoder zero is forward. Add the heading error to the measured
     // angle to obtain the desired angle relative to the robot, including zero.
@@ -72,14 +72,14 @@ public class AlignTurretToHub extends Command {
 
     boolean aligned = (Math.abs(turretToTargetAngle.getDegrees()) <= ALIGNMENT_TOLERANCE_DEGREES)
         && (Math.abs(m_turret.getSpeed()) <= ALIGNMENT_RATE_TOLERANCE_RPS);
-    SmartDashboard.putBoolean("Aligned", aligned);
-    SmartDashboard.putNumber("tunring_pos_setpoint", targetAngleDegrees);
+    Dashboard.putBoolean("Aligned", aligned);
+    Dashboard.putNumber("tunring_pos_setpoint", targetAngleDegrees);
   }
 
   static double calculateTargetAngleDegrees(Rotation2d headingError, double turretAngleDegrees) {
     double targetAngleDegrees = MathUtil.inputModulus(
         headingError.getDegrees() + turretAngleDegrees, -180.0, 180.0);
-    return MathUtil.clamp(targetAngleDegrees,
+    return Math.clamp(targetAngleDegrees,
         TurretConstants.kTurretMinAngleDegrees, TurretConstants.kTurretMaxAngleDegrees);
   }
 

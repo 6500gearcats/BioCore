@@ -6,11 +6,10 @@ package frc.robot.commands;
 
 import java.util.function.DoubleSupplier;
 
-import edu.wpi.first.apriltag.AprilTagFieldLayout;
-import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.geometry.Pose3d;
-import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
-import edu.wpi.first.wpilibj2.command.Command;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Pose3d;
+import frc.robot.utility.Dashboard;
+import org.wpilib.command2.Command;
 import frc.robot.Constants;
 import frc.robot.RobotStateMachine;
 import frc.robot.subsystems.turret.Turret;
@@ -45,7 +44,7 @@ public class MoveTurret extends Command {
   // Called every time the scheduler runs while the command is scheduled.
   @Override
   public void execute() {
-    SmartDashboard.putNumber("Controller speed", speedSupplier.getAsDouble());
+    Dashboard.putNumber("Controller speed", speedSupplier.getAsDouble());
     m_turret.setSpeed(speedSupplier.getAsDouble());
   }
 

@@ -1,16 +1,18 @@
 package frc.robot;
 
 import com.ctre.phoenix6.SignalLogger;
-import edu.wpi.first.net.PortForwarder;
-import edu.wpi.first.wpilibj.DataLogManager;
-import edu.wpi.first.wpilibj.TimedRobot;
-import edu.wpi.first.wpilibj2.command.CommandScheduler;
+import org.wpilib.net.PortForwarder;
+import org.wpilib.system.DataLogManager;
+import org.wpilib.framework.TimedRobot;
+import org.wpilib.command2.CommandScheduler;
 
 public class Robot extends TimedRobot {
   private final RobotContainer container;
 
   public Robot() {
-    SignalLogger.setPath("media/sda1/ctre-logs");
+    if (isReal()) {
+      SignalLogger.setPath("media/sda1/ctre-logs");
+    }
     container = new RobotContainer();
     PortForwarder.add(5800, "photonvision.local", 5800);
     SignalLogger.start();
@@ -28,7 +30,7 @@ public class Robot extends TimedRobot {
   }
 
   @Override
-  public void testInit() {
+  public void utilityInit() {
     CommandScheduler.getInstance().cancelAll();
   }
 }

@@ -9,24 +9,23 @@ import java.util.function.Supplier;
 
 import org.photonvision.simulation.VisionSystemSim;
 
-import edu.wpi.first.apriltag.AprilTagFieldLayout;
-import edu.wpi.first.math.VecBuilder;
-import edu.wpi.first.math.Vector;
-import edu.wpi.first.math.estimator.SwerveDrivePoseEstimator;
-import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.geometry.Rotation3d;
-import edu.wpi.first.math.geometry.Transform3d;
-import edu.wpi.first.math.kinematics.SwerveModulePosition;
-import edu.wpi.first.math.numbers.N3;
-import edu.wpi.first.math.util.Units;
-import edu.wpi.first.wpilibj.RobotBase;
-import edu.wpi.first.wpilibj.smartdashboard.Field2d;
-import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
-import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import org.wpilib.math.linalg.VecBuilder;
+import org.wpilib.math.linalg.Vector;
+import org.wpilib.math.estimator.SwerveDrivePoseEstimator;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.geometry.Rotation3d;
+import org.wpilib.math.geometry.Transform3d;
+import org.wpilib.math.kinematics.SwerveModulePosition;
+import org.wpilib.math.numbers.N3;
+import org.wpilib.math.util.Units;
+import org.wpilib.framework.RobotBase;
+import org.wpilib.smartdashboard.Field2d;
+import frc.robot.utility.Dashboard;
+import org.wpilib.command2.SubsystemBase;
 import frc.robot.subsystems.vision.VisionConstants;
-import edu.wpi.first.math.kinematics.SwerveDriveKinematics;
-import edu.wpi.first.wpilibj.Timer;
+import org.wpilib.math.kinematics.SwerveDriveKinematics;
+import org.wpilib.system.Timer;
 import frc.robot.subsystems.vision.photonvision.PhotonVisionSimIO;
 
 public class Vision extends SubsystemBase {
@@ -60,7 +59,6 @@ public class Vision extends SubsystemBase {
   private static final Vector<N3> m_visionStndDev = VecBuilder.fill(0.1, 0.1, Units.degreesToRadians(0.1));
 
   private final VisionIO[] io;
-  private AprilTagFieldLayout tagLayout;
 
   private VisionSystemSim sim = null;
   private final double[] lastEstimateTimes;
@@ -99,7 +97,7 @@ public class Vision extends SubsystemBase {
         m_visionStndDev);
 
     for (VisionIO visionIO : io) {
-      SmartDashboard.putString("Vision/" + visionIO.getName() + "/Configured name", visionIO.getName());
+      Dashboard.putString("Vision/" + visionIO.getName() + "/Configured name", visionIO.getName());
       if (visionIO instanceof PhotonVisionSimIO) {
         if (sim == null) {
           sim = new VisionSystemSim("main");
@@ -114,7 +112,6 @@ public class Vision extends SubsystemBase {
     if (sim != null) {
       setUpSim();
     }
-    SmartDashboard.putData("Fused pose", m_field);
   }
 
   public Vision() {
@@ -135,7 +132,7 @@ public class Vision extends SubsystemBase {
     for (int i = 0; i < io.length; i++) {
       VisionIO visionIO = io[i];
       String key = "Vision/" + visionIO.getName() + "/";
-      SmartDashboard.putBoolean(key + "Connected", visionIO.isConnected());
+      Dashboard.putBoolean(key + "Connected", visionIO.isConnected());
       if (!visionIO.forPoseEstimation()) {
         continue;
       }
@@ -146,13 +143,14 @@ public class Vision extends SubsystemBase {
                 est.getStdDevs().orElse(m_visionStndDev));
         lastEstimateTimes[i] = Math.max(lastEstimateTimes[i], est.getTimestamp());
       }
-      SmartDashboard.putNumber(key + "Last accepted age (s)", Double.isFinite(lastEstimateTimes[i])
-          ? Math.max(0, Timer.getFPGATimestamp() - lastEstimateTimes[i]) : -1);
+      Dashboard.putNumber(key + "Last accepted age (s)", Double.isFinite(lastEstimateTimes[i])
+          ? Math.max(0, Timer.getTimestamp() - lastEstimateTimes[i]) : -1);
     }
     m_field.setRobotPose(estimator.getEstimatedPosition());
     if (RobotBase.isSimulation() && m_poseSupplier != null) {
       m_field.getObject("Simulated drivetrain").setPose(m_poseSupplier.get());
     }
+    org.wpilib.telemetry.Telemetry.log("Fused pose", m_field);
   }
 
   @Override
@@ -177,8 +175,7 @@ public class Vision extends SubsystemBase {
   }
 
   public void setUpSim() {
-    tagLayout = VisionConstants.kTagLayout;
-    sim.addAprilTags(tagLayout);
+    sim.addAprilTags(VisionConstants.kTagLayout);
     // Add this camera to the vision system simulation with the given
     // robot-to-camera transform.
     for (PhotonVisionSimIO cameraSim : m_simCameras) {

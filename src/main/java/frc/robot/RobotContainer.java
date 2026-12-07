@@ -1,6 +1,6 @@
 package frc.robot;
 
-import static edu.wpi.first.units.Units.MetersPerSecond;
+import static org.wpilib.units.Units.MetersPerSecond;
 import static frc.robot.subsystems.DriveConstants.DRIVER_DEADBAND;
 import static frc.robot.subsystems.DriveConstants.MAX_ANGULAR_RATE;
 import static frc.robot.subsystems.DriveConstants.SNURBO_SCALE;
@@ -8,12 +8,12 @@ import static frc.robot.subsystems.vision.VisionConstants.*;
 
 import com.ctre.phoenix6.swerve.SwerveModule.DriveRequestType;
 import com.ctre.phoenix6.swerve.SwerveRequest;
-import edu.wpi.first.math.MathUtil;
-import edu.wpi.first.wpilibj.DriverStation;
-import edu.wpi.first.wpilibj.RobotBase;
-import edu.wpi.first.wpilibj2.command.Command;
-import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
-import edu.wpi.first.wpilibj2.command.button.RobotModeTriggers;
+import org.wpilib.math.util.MathUtil;
+import org.wpilib.driverstation.RobotState;
+import org.wpilib.framework.RobotBase;
+import org.wpilib.command2.Command;
+import org.wpilib.command2.button.CommandXboxController;
+import org.wpilib.command2.button.RobotModeTriggers;
 import frc.robot.generated.TunerConstants;
 import frc.robot.subsystems.CommandSwerveDrivetrain;
 import frc.robot.subsystems.vision.Vision;
@@ -36,14 +36,14 @@ public class RobotContainer {
         drivetrain.poseSupplier(), createCameras());
     drivetrain.configureAutoBuilder(vision::getEstimatedPose, vision::resetVisionPose);
     drivetrain.registerTelemetry(new Telemetry(maxSpeed)::telemeterize);
-    drivetrain.setDefaultCommand(drivetrain.applyRequest(() -> driverRequest(DriverStation.isTeleopEnabled(),
-        driver.getHID().getRightBumperButton(), driver.getLeftY(), driver.getLeftX(), driver.getRightX(), maxSpeed, drive, idle)));
+    drivetrain.setDefaultCommand(drivetrain.applyRequest(() -> driverRequest(RobotState.isTeleopEnabled(),
+        driver.getController().getRightBumperButton(), driver.getLeftY(), driver.getLeftX(), driver.getRightX(), maxSpeed, drive, idle)));
     RobotModeTriggers.disabled().whileTrue(drivetrain.applyRequest(() -> idle).ignoringDisable(true));
     bindHeadingReset(driver, drivetrain.runOnce(this::resetHeading));
   }
 
   static void bindHeadingReset(CommandXboxController controller, Command reset) {
-    controller.start().and(DriverStation::isTeleopEnabled).onTrue(reset);
+    controller.menu().and(RobotState::isTeleopEnabled).onTrue(reset);
   }
 
   void resetHeading() {

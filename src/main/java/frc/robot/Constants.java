@@ -5,8 +5,9 @@
 package frc.robot;
 
 
-import edu.wpi.first.apriltag.AprilTagFieldLayout;
-import edu.wpi.first.apriltag.AprilTagFields;
+import com.ctre.phoenix6.CANBus;
+import org.wpilib.fields.Field;
+import org.wpilib.fields.Fields;
 
 /**
  * The Constants class provides a convenient place for teams to hold robot-wide
@@ -22,8 +23,9 @@ import edu.wpi.first.apriltag.AprilTagFields;
  */
 public final class Constants {
 
-  public static final AprilTagFieldLayout APRIL_TAG_FIELD_LAYOUT = AprilTagFieldLayout
-      .loadField(AprilTagFields.k2026RebuiltAndymark);
+  public static final CANBus MECHANISM_CAN_BUS = new CANBus();
+
+  public static final Field APRIL_TAG_FIELD_LAYOUT = Fields.FRC_2026_REBUILT_ANDY_MARK.loadField();
 
   public static final class OIConstants {
     public static final int kDriverControllerPort = 0;

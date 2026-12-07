@@ -4,6 +4,8 @@
 
 package frc.robot.subsystems.turret;
 
+import frc.robot.Constants;
+
 import com.ctre.phoenix6.configs.CANcoderConfiguration;
 import com.ctre.phoenix6.configs.MagnetSensorConfigs;
 import com.ctre.phoenix6.configs.Slot0Configs;
@@ -11,10 +13,14 @@ import com.ctre.phoenix6.hardware.CANcoder;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.SensorDirectionValue;
 
-import edu.wpi.first.math.MathUtil;
-import edu.wpi.first.wpilibj.DriverStation;
-import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
-import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import org.wpilib.math.util.MathUtil;
+import org.wpilib.driverstation.MatchState;
+import org.wpilib.driverstation.RobotState;
+import org.wpilib.driverstation.Alliance;
+import org.wpilib.driverstation.MatchType;
+import org.wpilib.driverstation.DriverStationErrors;
+import frc.robot.utility.Dashboard;
+import org.wpilib.command2.SubsystemBase;
 import frc.robot.RobotStateMachine;
 
 import com.ctre.phoenix6.configs.FeedbackConfigs;
@@ -25,8 +31,8 @@ import com.ctre.phoenix6.signals.FeedbackSensorSourceValue;
 
 /** Controls the turret hood and reports its absolute angle sensor. */
 public class Hood extends SubsystemBase {
-  private final TalonFX m_motor = new TalonFX(HoodConstants.kTurretHoodID);
-  private final CANcoder m_encoder = new CANcoder(HoodConstants.kTurretHoodEncoderID);
+  private final TalonFX m_motor = new TalonFX(HoodConstants.kTurretHoodID, Constants.MECHANISM_CAN_BUS);
+  private final CANcoder m_encoder = new CANcoder(HoodConstants.kTurretHoodEncoderID, Constants.MECHANISM_CAN_BUS);
   private double m_commandedSpeed = 0.0;
   private double targetPosition = 0.0;
   private RobotStateMachine robotStateMachine;
@@ -67,7 +73,7 @@ public class Hood extends SubsystemBase {
       m_motor.setPosition(targetPosition);
     } else {
       targetPosition = m_motor.getPosition().getValueAsDouble();
-      DriverStation.reportError("Failed to initialize hood position from absolute encoder: "
+      DriverStationErrors.reportError("Failed to initialize hood position from absolute encoder: "
           + absolutePositionSignal.getStatus(), false);
     }
   }
@@ -86,27 +92,27 @@ public class Hood extends SubsystemBase {
     }
     m_motor.setControl(positionRequest.withPosition(shotSolution.getHoodRotation()));
 
-    SmartDashboard.putNumber("Hood Absolute Position (rotations)", absolutePositionRotations);
-    SmartDashboard.putNumber("Hood m_commandedSpeed", m_commandedSpeed);
-    // SmartDashboard.putNumber("Hood Position (rotations)", posSignal);
-    SmartDashboard.putNumber("Hood Absolute Position (degrees)", absolutePositionRotations * 360.0);
-    SmartDashboard.putNumber("Hood motor Position", targetPosition);
-    SmartDashboard.putBoolean("Hood Encoder Connected", encoderConnected);
-    SmartDashboard.putBoolean("Hood At Lower Limit", isAtLowerLimit(absolutePositionRotations));
-    SmartDashboard.putBoolean("Hood At Upper Limit", isAtUpperLimit(absolutePositionRotations));
+    Dashboard.putNumber("Hood Absolute Position (rotations)", absolutePositionRotations);
+    Dashboard.putNumber("Hood m_commandedSpeed", m_commandedSpeed);
+    // Dashboard.putNumber("Hood Position (rotations)", posSignal);
+    Dashboard.putNumber("Hood Absolute Position (degrees)", absolutePositionRotations * 360.0);
+    Dashboard.putNumber("Hood motor Position", targetPosition);
+    Dashboard.putBoolean("Hood Encoder Connected", encoderConnected);
+    Dashboard.putBoolean("Hood At Lower Limit", isAtLowerLimit(absolutePositionRotations));
+    Dashboard.putBoolean("Hood At Upper Limit", isAtUpperLimit(absolutePositionRotations));
   }
 
   /** Runs the hood motor at the requested duty cycle. */
   public void setSpeed(double speed) {
     // var positionSignal = m_encoder.getAbsolutePosition();
-    double limitedSpeed = MathUtil.clamp(speed, -1.0, 1.0);
+    double limitedSpeed = Math.clamp(speed, -1.0, 1.0);
     // if (!positionSignal.getStatus().isOK()
     //     || isMotionBlocked(limitedSpeed, positionSignal.getValueAsDouble())) {
     //   limitedSpeed = 0.0;
     // }
 
     m_commandedSpeed = limitedSpeed;
-    m_motor.set(limitedSpeed);
+    m_motor.setThrottle(limitedSpeed);
   }
 
   /** Stops the hood motor. */
@@ -142,23 +148,23 @@ public class Hood extends SubsystemBase {
   public void moveDownOneStep(){
     targetPosition -= HoodConstants.HOOD_INCREMENT;
     if (targetPosition <= HoodConstants.kHoodMinPositionRotations){
-        SmartDashboard.putBoolean("Hood move down blocked", true);
+        Dashboard.putBoolean("Hood move down blocked", true);
         targetPosition = HoodConstants.kHoodMinPositionRotations;
     }else{
-        SmartDashboard.putBoolean("Hood move down blocked", false);
+        Dashboard.putBoolean("Hood move down blocked", false);
     }
-    SmartDashboard.putNumber("Hood targetPosition", targetPosition);
+    Dashboard.putNumber("Hood targetPosition", targetPosition);
     m_motor.setControl(positionRequest.withPosition(targetPosition));
   }
   public void moveUpOneStep(){
     targetPosition += HoodConstants.HOOD_INCREMENT;
     if (targetPosition >= HoodConstants.kHoodMaxPositionRotations){
-        SmartDashboard.putBoolean("Hood move up blocked", true);
+        Dashboard.putBoolean("Hood move up blocked", true);
         targetPosition = HoodConstants.kHoodMaxPositionRotations;
     }else{
-        SmartDashboard.putBoolean("Hood move up blocked", false);
+        Dashboard.putBoolean("Hood move up blocked", false);
     }
-    SmartDashboard.putNumber("Hood targetPosition", targetPosition);
+    Dashboard.putNumber("Hood targetPosition", targetPosition);
     m_motor.setControl(positionRequest.withPosition(targetPosition));
   }
 };

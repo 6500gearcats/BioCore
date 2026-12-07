@@ -6,6 +6,8 @@ package frc.robot.subsystems.turret;
 
 import java.util.OptionalDouble;
 
+import frc.robot.Constants;
+
 import com.ctre.phoenix6.configs.FeedbackConfigs;
 import com.ctre.phoenix6.configs.MotorOutputConfigs;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
@@ -16,9 +18,9 @@ import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.MotorAlignmentValue;
 
-import edu.wpi.first.wpilibj.Timer;
-import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
-import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import org.wpilib.system.Timer;
+import frc.robot.utility.Dashboard;
+import org.wpilib.command2.SubsystemBase;
 import frc.robot.RobotStateMachine;
 import frc.robot.utility.RangeFinder;
 
@@ -27,7 +29,7 @@ import frc.robot.utility.RangeFinder;
  */
 public class Flywheel extends SubsystemBase {
   /** Creates a new Turret. */
-  TalonFX m_topMotor = new TalonFX(FlywheelConstants.kShooterMotorTopID);
+  TalonFX m_topMotor = new TalonFX(FlywheelConstants.kShooterMotorTopID, Constants.MECHANISM_CAN_BUS);
   VelocityVoltage m_request = new VelocityVoltage(0).withSlot(0);
   public boolean snurboEnable = false;
   public double speedModifier = 1;
@@ -38,7 +40,7 @@ public class Flywheel extends SubsystemBase {
   private OptionalDouble manualSpeedOverride = OptionalDouble.empty();
   private boolean speedStable = false;
 
-  TalonFX m_bottomMotor = new TalonFX(FlywheelConstants.kShooterMotorBottomID);
+  TalonFX m_bottomMotor = new TalonFX(FlywheelConstants.kShooterMotorBottomID, Constants.MECHANISM_CAN_BUS);
   private RobotStateMachine robotStateMachine;
 
   TalonFXConfiguration talonFXConfigs;
@@ -94,19 +96,19 @@ public class Flywheel extends SubsystemBase {
 
     // if (m_loop == 20){
       // m_loop = 0;
-      SmartDashboard.putNumber("Left Motor Speed", m_topMotor.getVelocity().getValueAsDouble());
-      SmartDashboard.putNumber("Shot Multiplier", speedMultiplier);
-      SmartDashboard.putNumber("Rotation Multiplier", rotationMultiplier);
+      Dashboard.putNumber("Left Motor Speed", m_topMotor.getVelocity().getValueAsDouble());
+      Dashboard.putNumber("Shot Multiplier", speedMultiplier);
+      Dashboard.putNumber("Rotation Multiplier", rotationMultiplier);
 
-      SmartDashboard.putBoolean("Up to Speed", isUpToSpeed());
-      SmartDashboard.putNumber("reqSpeed", reqSpeed);
-      SmartDashboard.putBoolean("Flywheel Manual Override", manualSpeedOverride.isPresent());
-      SmartDashboard.putNumber("actSpeed", getSpeed());
-      SmartDashboard.putBoolean("isUnderTrench", robotStateMachine.underTrench());
-      SmartDashboard.putNumber("rot new testing", robotStateMachine.getConvertedTurretPosition());
-      SmartDashboard.putNumber("rot adder",
+      Dashboard.putBoolean("Up to Speed", isUpToSpeed());
+      Dashboard.putNumber("reqSpeed", reqSpeed);
+      Dashboard.putBoolean("Flywheel Manual Override", manualSpeedOverride.isPresent());
+      Dashboard.putNumber("actSpeed", getSpeed());
+      Dashboard.putBoolean("isUnderTrench", robotStateMachine.underTrench());
+      Dashboard.putNumber("rot new testing", robotStateMachine.getConvertedTurretPosition());
+      Dashboard.putNumber("rot adder",
           RangeFinder.getRotAdder(robotStateMachine.getConvertedTurretPosition()));
-      SmartDashboard.putNumber("rot old testing", robotStateMachine.getTurretPose().getRotation().getDegrees());
+      Dashboard.putNumber("rot old testing", robotStateMachine.getTurretPose().getRotation().getDegrees());
     // }
     // m_loop++;
     // This method will be called once per scheduler run
@@ -147,8 +149,8 @@ public class Flywheel extends SubsystemBase {
       }
     }
     reqSpeed = speedValue;
-    SmartDashboard.putNumber("flywheel initial speed", speed);
-    SmartDashboard.putNumber("flywheel new speed", speedValue);
+    Dashboard.putNumber("flywheel initial speed", speed);
+    Dashboard.putNumber("flywheel new speed", speedValue);
     m_topMotor.setControl(m_request.withVelocity(speedValue));
   }
 
@@ -171,9 +173,9 @@ public class Flywheel extends SubsystemBase {
     double speedError = Math.abs(reqSpeed - getSpeed());
     if (speedError <= FlywheelConstants.SPEED_TOLERANCE_RPS) {
       if (speedWithinToleranceSince < 0) {
-        speedWithinToleranceSince = Timer.getFPGATimestamp();
+        speedWithinToleranceSince = Timer.getTimestamp();
       }
-      speedStable = Timer.getFPGATimestamp() - speedWithinToleranceSince >= FlywheelConstants.SPEED_STABLE_TIME_SECONDS;
+      speedStable = Timer.getTimestamp() - speedWithinToleranceSince >= FlywheelConstants.SPEED_STABLE_TIME_SECONDS;
     } else {
       speedWithinToleranceSince = -1;
       speedStable = false;
@@ -184,8 +186,8 @@ public class Flywheel extends SubsystemBase {
   }
 
   public void stopMotor() {
-    m_topMotor.set(0);
-    m_bottomMotor.set(0);
+    m_topMotor.setThrottle(0);
+    m_bottomMotor.setThrottle(0);
   }
 
   public void incrementMultiplierUp() {
@@ -203,11 +205,11 @@ public class Flywheel extends SubsystemBase {
 
   public void updateMotorConfigs() {
     // var slot = talonFXConfigs.Slot0;
-    // slot.kV = SmartDashboard.getNumber("shooter kV", 0);
-    // slot.kA = SmartDashboard.getNumber("shooter kA", 0);
-    // slot.kP = SmartDashboard.getNumber("shooter kP", 0);
-    // slot.kI = SmartDashboard.getNumber("shooter kI", 0);
-    // slot.kD = SmartDashboard.getNumber("shooter kD", 0);
+    // slot.kV = Dashboard.getNumber("shooter kV", 0);
+    // slot.kA = Dashboard.getNumber("shooter kA", 0);
+    // slot.kP = Dashboard.getNumber("shooter kP", 0);
+    // slot.kI = Dashboard.getNumber("shooter kI", 0);
+    // slot.kD = Dashboard.getNumber("shooter kD", 0);
     // m_motor.getConfigurator().apply(slot);
   }
 }

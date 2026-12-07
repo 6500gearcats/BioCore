@@ -2,21 +2,25 @@ package frc.robot;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
-import edu.wpi.first.wpilibj.simulation.XboxControllerSim;
+import org.wpilib.command2.button.CommandXboxController;
+import org.wpilib.simulation.XboxControllerSim;
 import java.util.concurrent.atomic.AtomicInteger;
-import edu.wpi.first.wpilibj2.command.Commands;
+import org.wpilib.command2.Commands;
 import com.ctre.phoenix6.swerve.SwerveRequest;
-import edu.wpi.first.hal.HAL;
-import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.kinematics.SwerveModulePosition;
-import edu.wpi.first.wpilibj.DriverStation;
-import edu.wpi.first.wpilibj.simulation.DriverStationSim;
-import edu.wpi.first.wpilibj2.command.CommandScheduler;
-import edu.wpi.first.math.geometry.Translation2d;
-import edu.wpi.first.math.kinematics.SwerveDriveKinematics;
-import edu.wpi.first.wpilibj.Timer;
+import org.wpilib.hardware.hal.HAL;
+import org.wpilib.hardware.hal.RobotMode;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.kinematics.SwerveModulePosition;
+import org.wpilib.driverstation.RobotState;
+import org.wpilib.driverstation.internal.DriverStationBackend;
+import org.wpilib.simulation.DriverStationSim;
+import org.wpilib.command2.CommandScheduler;
+import org.wpilib.math.geometry.Translation2d;
+import org.wpilib.math.kinematics.SwerveDriveKinematics;
+import org.wpilib.system.Timer;
+import org.wpilib.telemetry.DiscardTelemetryBackend;
+import org.wpilib.telemetry.TelemetryRegistry;
 import java.util.Optional;
 import frc.robot.subsystems.vision.PoseEstimate;
 import frc.robot.subsystems.vision.Vision;
@@ -47,7 +51,9 @@ class BaselineTest {
 
   @BeforeAll
   static void initializeHal() {
-    assertTrue(HAL.initialize(500, 0));
+    assertTrue(HAL.initialize());
+    DriverStationBackend.observeUserProgramStarting();
+    TelemetryRegistry.registerBackend("", new DiscardTelemetryBackend());
   }
 
   @Test
@@ -58,9 +64,9 @@ class BaselineTest {
       DriverStationSim.setDsAttached(true);
       for (int mode = 0; mode < 3; mode++) {
         DriverStationSim.setEnabled(mode != 0);
-        DriverStationSim.setAutonomous(mode == 1);
+        DriverStationSim.setRobotMode(mode == 1 ? RobotMode.AUTONOMOUS : RobotMode.TELEOPERATED);
         DriverStationSim.notifyNewData();
-        var output = RobotContainer.driverRequest(DriverStation.isTeleopEnabled(), false,
+        var output = RobotContainer.driverRequest(RobotState.isTeleopEnabled(), false,
             -1, 1, 0.05, 4, drive, idle);
         assertSame(mode == 2 ? drive : idle, output);
       }
@@ -77,23 +83,23 @@ class BaselineTest {
   void startButtonResetsHeadingInTeleop() {
     var scheduler = CommandScheduler.getInstance();
     var controller = new CommandXboxController(0);
-    var simulatedController = new XboxControllerSim(controller.getHID());
+    var simulatedController = new XboxControllerSim(controller.getController());
     var resets = new AtomicInteger();
     RobotContainer.bindHeadingReset(controller,
         Commands.runOnce(resets::incrementAndGet));
     try {
       DriverStationSim.setDsAttached(true);
       DriverStationSim.setEnabled(true);
-      DriverStationSim.setAutonomous(true);
-      simulatedController.setStartButton(true);
+      DriverStationSim.setRobotMode(RobotMode.AUTONOMOUS);
+      simulatedController.setMenuButton(true);
       DriverStationSim.notifyNewData();
       scheduler.run();
       assertEquals(0, resets.get());
-      simulatedController.setStartButton(false);
-      DriverStationSim.setAutonomous(false);
+      simulatedController.setMenuButton(false);
+      DriverStationSim.setRobotMode(RobotMode.TELEOPERATED);
       DriverStationSim.notifyNewData();
       scheduler.run();
-      simulatedController.setStartButton(true);
+      simulatedController.setMenuButton(true);
       DriverStationSim.notifyNewData();
       scheduler.run();
       assertEquals(1, resets.get());
@@ -110,13 +116,13 @@ class BaselineTest {
     for (int i = 0; i < wheels.length; i++) {
       wheels[i] = new SwerveModulePosition();
     }
-    var vision = new Vision(testKinematics(), () -> Rotation2d.kZero, () -> wheels, Pose2d::new);
+    var vision = new Vision(testKinematics(), () -> Rotation2d.ZERO, () -> wheels, Pose2d::new);
     try {
-      var start = new Pose2d(3, 4, Rotation2d.kCCW_90deg);
+      var start = new Pose2d(3, 4, Rotation2d.CCW_90DEG);
       vision.resetVisionPose(start);
       assertEquals(start, vision.getEstimatedPose());
       for (var wheel : wheels) {
-        wheel.distanceMeters = 1;
+        wheel.distance = 1;
       }
       vision.periodic();
       assertEquals(3, vision.getEstimatedPose().getX(), 1e-6);
@@ -131,23 +137,23 @@ class BaselineTest {
     var camera = new TestCamera();
     var wheels = new SwerveModulePosition[4];
     java.util.Arrays.setAll(wheels, i -> new SwerveModulePosition());
-    var vision = new Vision(testKinematics(), () -> Rotation2d.kZero, () -> wheels, Pose2d::new, camera);
+    var vision = new Vision(testKinematics(), () -> Rotation2d.ZERO, () -> wheels, Pose2d::new, camera);
     try {
       vision.periodic();
       var observation = new PoseEstimate();
-      observation.pose = new Pose2d(2, 0, Rotation2d.kZero);
-      observation.timestampSeconds = Timer.getFPGATimestamp();
+      observation.pose = new Pose2d(2, 0, Rotation2d.ZERO);
+      observation.timestampSeconds = Timer.getTimestamp();
       camera.nextEstimate = Optional.of(new VisionEstimate(observation));
       vision.periodic();
       double correctedX = vision.getEstimatedPose().getX();
       assertTrue(correctedX > 0 && correctedX < 2);
       for (var wheel : wheels) {
-        wheel.distanceMeters = 1;
+        wheel.distance = 1;
       }
       vision.periodic();
       assertEquals(correctedX + 1, vision.getEstimatedPose().getX(), 1e-6);
       assertEquals(vision.getEstimatedPose(), vision.m_field.getRobotPose());
-      assertEquals(Pose2d.kZero, vision.m_field.getObject("Simulated drivetrain").getPose());
+      assertEquals(Pose2d.ZERO, vision.m_field.getObject("Simulated drivetrain").getPose());
     } finally {
       CommandScheduler.getInstance().unregisterSubsystem(vision);
     }
