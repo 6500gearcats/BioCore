@@ -4,8 +4,8 @@
 
 package frc.robot.utility;
 
-import edu.wpi.first.math.interpolation.InterpolatingDoubleTreeMap;
-import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
+import org.wpilib.math.interpolation.InterpolatingDoubleTreeMap;
+import frc.robot.utility.Dashboard;
 
 public class RangeFinder {
   private static InterpolatingDoubleTreeMap m_shootMap = new InterpolatingDoubleTreeMap();

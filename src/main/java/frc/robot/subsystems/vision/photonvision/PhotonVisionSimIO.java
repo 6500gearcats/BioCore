@@ -15,15 +15,15 @@ import org.photonvision.simulation.SimCameraProperties;
 import org.photonvision.targeting.PhotonPipelineResult;
 import org.photonvision.targeting.PhotonTrackedTarget;
 
-import edu.wpi.first.math.Matrix;
-import edu.wpi.first.math.VecBuilder;
-import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.geometry.Rotation3d;
-import edu.wpi.first.math.geometry.Transform3d;
-import edu.wpi.first.math.geometry.Translation3d;
-import edu.wpi.first.math.numbers.N1;
-import edu.wpi.first.math.numbers.N3;
-import edu.wpi.first.math.util.Units;
+import org.wpilib.math.linalg.Matrix;
+import org.wpilib.math.linalg.VecBuilder;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Rotation3d;
+import org.wpilib.math.geometry.Transform3d;
+import org.wpilib.math.geometry.Translation3d;
+import org.wpilib.math.numbers.N1;
+import org.wpilib.math.numbers.N3;
+import org.wpilib.math.util.Units;
 import frc.robot.subsystems.vision.VisionEstimate;
 import frc.robot.subsystems.vision.VisionIO;
 
@@ -78,10 +78,7 @@ public class PhotonVisionSimIO implements VisionIO {
         // This is extremely resource-intensive and is disabled by default.
         cameraSim.enableDrawWireframe(true);
 
-        estimator = new PhotonPoseEstimator(
-                kTagLayout,
-                PhotonPoseEstimator.PoseStrategy.LOWEST_AMBIGUITY,
-                robotToCamera);
+        estimator = new PhotonPoseEstimator(kTagLayout, robotToCamera);
     }
 
     @Override
@@ -269,7 +266,7 @@ public class PhotonVisionSimIO implements VisionIO {
     /**
      * The standard deviations of the estimated pose from
      * {@link #getEstimatedGlobalPose()}, for use
-     * with {@link edu.wpi.first.math.estimator.SwerveDrivePoseEstimator
+     * with {@link org.wpilib.math.estimator.SwerveDrivePoseEstimator
      * SwerveDrivePoseEstimator}.
      * This should only be used when there are targets visible.
      *
@@ -313,7 +310,7 @@ public class PhotonVisionSimIO implements VisionIO {
      */
     public Optional<VisionEstimate> getVisionEst() {
         PhotonPipelineResult result = getLatestResult();
-        var visionEst = estimator.update(result);
+        var visionEst = estimator.estimateLowestAmbiguityPose(result);
         double latestTimestamp = result.getTimestampSeconds();
         boolean newResult = Math.abs(latestTimestamp - lastEstTimestamp) > 1e-5;
         if (newResult) {

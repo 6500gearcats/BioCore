@@ -4,6 +4,8 @@
 
 package frc.robot.subsystems.turret;
 
+import frc.robot.Constants;
+
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.controls.ControlRequest;
 import com.ctre.phoenix6.controls.PositionVoltage;
@@ -11,10 +13,14 @@ import com.ctre.phoenix6.hardware.CANcoder;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.FeedbackSensorSourceValue;
 import com.ctre.phoenix6.signals.InvertedValue;
-import edu.wpi.first.math.MathUtil;
-import edu.wpi.first.wpilibj.DriverStation;
-import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
-import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import org.wpilib.math.util.MathUtil;
+import org.wpilib.driverstation.MatchState;
+import org.wpilib.driverstation.RobotState;
+import org.wpilib.driverstation.Alliance;
+import org.wpilib.driverstation.MatchType;
+import org.wpilib.driverstation.DriverStationErrors;
+import frc.robot.utility.Dashboard;
+import org.wpilib.command2.SubsystemBase;
 import frc.robot.subsystems.turret.TurretConstants;
 import frc.robot.RobotStateMachine;
 
@@ -23,8 +29,8 @@ import frc.robot.RobotStateMachine;
  */
 public class Turret extends SubsystemBase {
   /** Creates a new Turret. */
-  private final TalonFX m_motor = new TalonFX(TurretConstants.kTurretYawMotorID);
-  private final CANcoder m_encoder = new CANcoder(TurretConstants.kTurretEncoderID);
+  private final TalonFX m_motor = new TalonFX(TurretConstants.kTurretYawMotorID, Constants.MECHANISM_CAN_BUS);
+  private final CANcoder m_encoder = new CANcoder(TurretConstants.kTurretEncoderID, Constants.MECHANISM_CAN_BUS);
   private PositionVoltage m_request;
   // This is from apollo and can be removed
   private final RobotStateMachine robotStateMachine;
@@ -63,11 +69,11 @@ public class Turret extends SubsystemBase {
     var slot1Configs = talonFXConfigs.Slot1;
     // Dashboard tuning values now use turret rotations, not motor rotations.
     slot1Configs.kS = TurretConstants.slot1_kS;
-    slot1Configs.kV = SmartDashboard.getNumber("kV", 0);
-    slot1Configs.kA = SmartDashboard.getNumber("kA", 0);
-    slot1Configs.kP = SmartDashboard.getNumber("kP", 0);
+    slot1Configs.kV = Dashboard.getNumber("kV", 0);
+    slot1Configs.kA = Dashboard.getNumber("kA", 0);
+    slot1Configs.kP = Dashboard.getNumber("kP", 0);
     slot1Configs.kI = TurretConstants.slot1_kI; // no output for integrated error
-    slot1Configs.kD = SmartDashboard.getNumber("kD", 0);
+    slot1Configs.kD = Dashboard.getNumber("kD", 0);
 
     // Existing tuned gains, converted from motor rotations to turret rotations.
     var slot2Configs = talonFXConfigs.Slot2;
@@ -90,7 +96,7 @@ public class Turret extends SubsystemBase {
       m_motor.setPosition(targetPosition);
     } else {
       double targetPosition = m_motor.getPosition().getValueAsDouble();
-      DriverStation.reportError("Failed to initialize turret position from absolute encoder: "
+      DriverStationErrors.reportError("Failed to initialize turret position from absolute encoder: "
               + absolutePositionSignal.getStatus(), false);
     }
   }
@@ -98,12 +104,12 @@ public class Turret extends SubsystemBase {
   @Override
   public void periodic() {
     double absolutePositionRotations = getAbsolutePositionRotations();
-    SmartDashboard.putNumber("Motor Position", getMotorPosition());
-    SmartDashboard.putNumber("Turret Position", getConvertedTurretPosition());
-    SmartDashboard.putNumber("Turret Absolute Position (rotations)", absolutePositionRotations);
-    SmartDashboard.putNumber("Turret Absolute Position (degrees)", absolutePositionRotations * -360.0);
-    SmartDashboard.putBoolean("Turret Encoder Connected", isEncoderFeedbackReady());
-    SmartDashboard.putNumber("Robot Rot in Deg", robotStateMachine.getPose().getRotation().getDegrees());
+    Dashboard.putNumber("Motor Position", getMotorPosition());
+    Dashboard.putNumber("Turret Position", getConvertedTurretPosition());
+    Dashboard.putNumber("Turret Absolute Position (rotations)", absolutePositionRotations);
+    Dashboard.putNumber("Turret Absolute Position (degrees)", absolutePositionRotations * -360.0);
+    Dashboard.putBoolean("Turret Encoder Connected", isEncoderFeedbackReady());
+    Dashboard.putNumber("Robot Rot in Deg", robotStateMachine.getPose().getRotation().getDegrees());
 
     if (!isEncoderFeedbackReady()) {
       m_motor.stopMotor();
@@ -122,7 +128,7 @@ public class Turret extends SubsystemBase {
         speed = 0;
       }
     }
-    m_motor.set(speed);
+    m_motor.setThrottle(speed);
   }
 
   public void toggleOverride() {
@@ -154,12 +160,12 @@ public class Turret extends SubsystemBase {
     feedbackInitialized = false;
     var status = m_motor.getConfigurator().apply(talonFXConfigs);
     if (!status.isOK()) {
-      DriverStation.reportError("Failed to configure turret encoder feedback: " + status, false);
+      DriverStationErrors.reportError("Failed to configure turret encoder feedback: " + status, false);
       return;
     }
     var absolutePosition = m_encoder.getAbsolutePosition().waitForUpdate(0.5);
     if (!absolutePosition.getStatus().isOK()) {
-      DriverStation.reportError("Failed to read turret absolute encoder: "
+      DriverStationErrors.reportError("Failed to read turret absolute encoder: "
           + absolutePosition.getStatus(), false);
       return;
     }
@@ -168,7 +174,7 @@ public class Turret extends SubsystemBase {
     var motorStatus = m_motor.setPosition(rotations);
     feedbackInitialized = encoderStatus.isOK() && motorStatus.isOK();
     if (!feedbackInitialized) {
-      DriverStation.reportError("Failed to synchronize turret feedback: encoder="
+      DriverStationErrors.reportError("Failed to synchronize turret feedback: encoder="
           + encoderStatus + ", motor=" + motorStatus, false);
     }
   }
@@ -208,9 +214,9 @@ public class Turret extends SubsystemBase {
       m_motor.stopMotor();
       return;
     }
-    deg = MathUtil.clamp(deg, TurretConstants.kTurretMinAngleDegrees,
+    deg = Math.clamp(deg, TurretConstants.kTurretMinAngleDegrees,
         TurretConstants.kTurretMaxAngleDegrees);
-    SmartDashboard.putNumber("UnconvPos", unconvertPosition(deg));
+    Dashboard.putNumber("UnconvPos", unconvertPosition(deg));
     m_motor.setControl(m_request.withPosition(unconvertPosition(deg)));
   }
 
@@ -227,11 +233,11 @@ public class Turret extends SubsystemBase {
 
   public void updateSlotConfigs() {
     var slot = talonFXConfigs.Slot1;
-    slot.kV = SmartDashboard.getNumber("kV", 0);
-    slot.kA = SmartDashboard.getNumber("kA", 0);
-    slot.kP = SmartDashboard.getNumber("kP", 0);
-    slot.kI = SmartDashboard.getNumber("kI", 0);
-    slot.kD = SmartDashboard.getNumber("kD", 0);
+    slot.kV = Dashboard.getNumber("kV", 0);
+    slot.kA = Dashboard.getNumber("kA", 0);
+    slot.kP = Dashboard.getNumber("kP", 0);
+    slot.kI = Dashboard.getNumber("kI", 0);
+    slot.kD = Dashboard.getNumber("kD", 0);
     m_motor.getConfigurator().apply(slot);
     m_request = new PositionVoltage(0).withSlot(1);
   }

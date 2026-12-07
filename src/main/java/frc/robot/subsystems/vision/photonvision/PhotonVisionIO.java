@@ -20,19 +20,19 @@ import org.photonvision.PhotonPoseEstimator;
 import org.photonvision.PhotonUtils;
 import org.photonvision.targeting.PhotonPipelineResult;
 import org.photonvision.targeting.PhotonTrackedTarget;
-import edu.wpi.first.math.Matrix;
-import edu.wpi.first.math.VecBuilder;
-import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.geometry.Pose3d;
-import edu.wpi.first.math.geometry.Rotation3d;
-import edu.wpi.first.math.geometry.Transform3d;
-import edu.wpi.first.math.geometry.Translation3d;
-import edu.wpi.first.math.numbers.N1;
-import edu.wpi.first.math.numbers.N3;
-import edu.wpi.first.math.util.Units;
-import edu.wpi.first.wpilibj.Filesystem;
-import edu.wpi.first.wpilibj.smartdashboard.Field2d;
-import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
+import org.wpilib.math.linalg.Matrix;
+import org.wpilib.math.linalg.VecBuilder;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Pose3d;
+import org.wpilib.math.geometry.Rotation3d;
+import org.wpilib.math.geometry.Transform3d;
+import org.wpilib.math.geometry.Translation3d;
+import org.wpilib.math.numbers.N1;
+import org.wpilib.math.numbers.N3;
+import org.wpilib.math.util.Units;
+import org.wpilib.system.Filesystem;
+import org.wpilib.smartdashboard.Field2d;
+import frc.robot.utility.Dashboard;
 import frc.robot.subsystems.vision.VisionConstants;
 import frc.robot.subsystems.vision.VisionEstimate;
 import frc.robot.subsystems.vision.VisionIO;
@@ -76,7 +76,6 @@ public class PhotonVisionIO implements VisionIO {
         this.robotToCameraRot = robotToCameraRot;
         this.robotToCamera = new Transform3d(robotToCameraTrl, robotToCameraRot);
         m_camera = new PhotonCamera(cameraName);
-        SmartDashboard.putData("CamPose" + m_camera.getName(), m_field);
         estimator = new PhotonPoseEstimator(kTagLayout, robotToCamera);
         m_visionCam = new VisionCamera(cameraName,m_camera,estimator);
     }
@@ -254,7 +253,7 @@ public class PhotonVisionIO implements VisionIO {
     /**
      * The standard deviations of the estimated pose from
      * {@link #getEstimatedGlobalPose()}, for use
-     * with {@link edu.wpi.first.math.estimator.SwerveDrivePoseEstimator
+     * with {@link org.wpilib.math.estimator.SwerveDrivePoseEstimator
      * SwerveDrivePoseEstimator}.
      * This should only be used when there are targets visible.
      *
@@ -400,10 +399,10 @@ public class PhotonVisionIO implements VisionIO {
 
             estimatedPose.ifPresent(estimate -> {
                 if (shouldRejectEstimate(estimate)) {
-                    SmartDashboard.putBoolean("CamPoseRejected" + m_camera.getName(),true);
+                    Dashboard.putBoolean("CamPoseRejected" + m_camera.getName(),true);
                     return;
                 }
-                SmartDashboard.putBoolean("CamPoseRejected" + m_camera.getName(),false);
+                Dashboard.putBoolean("CamPoseRejected" + m_camera.getName(),false);
 
                 Matrix<N3, N1> stdDevs =
                         getEstimationStdDevs(
@@ -423,7 +422,7 @@ public class PhotonVisionIO implements VisionIO {
 
     private void publishCameraPose(Pose2d pose) {
         m_field.setRobotPose(pose);
-        SmartDashboard.putData("CamPose" + m_camera.getName(), m_field);
+        org.wpilib.telemetry.Telemetry.log("CamPose" + m_camera.getName(), m_field);
     }
 
     private static final class VisionCamera {
@@ -486,37 +485,37 @@ public class PhotonVisionIO implements VisionIO {
         private BufferedWriter writer;
 
         void publishDashboardDefaults() {
-            SmartDashboard.putString(COLLECTION_ROOT + "Trial Label", "grid-A1-0deg");
-            SmartDashboard.putString(COLLECTION_ROOT + "Trial Notes", "");
-            SmartDashboard.putNumber(COLLECTION_ROOT + "Expected X (m)", 0.0);
-            SmartDashboard.putNumber(COLLECTION_ROOT + "Expected Y (m)", 0.0);
-            SmartDashboard.putNumber(COLLECTION_ROOT + "Expected Heading (deg)", 0.0);
-            SmartDashboard.putNumber(COLLECTION_ROOT + "Capture Duration (s)", 10.0);
-            SmartDashboard.putBoolean(COLLECTION_ROOT + "Start Logging", false);
-            SmartDashboard.putBoolean(COLLECTION_ROOT + "Stop Logging", false);
-            SmartDashboard.putBoolean(COLLECTION_ROOT + "Logging Active", false);
-            SmartDashboard.putNumber(COLLECTION_ROOT + "Elapsed (s)", 0.0);
-            SmartDashboard.putString(COLLECTION_ROOT + "Current Trial Id", "");
-            SmartDashboard.putString(COLLECTION_ROOT + "Current Log File", "");
-            SmartDashboard.putString(COLLECTION_ROOT + "Status", "Idle");
+            Dashboard.putString(COLLECTION_ROOT + "Trial Label", "grid-A1-0deg");
+            Dashboard.putString(COLLECTION_ROOT + "Trial Notes", "");
+            Dashboard.putNumber(COLLECTION_ROOT + "Expected X (m)", 0.0);
+            Dashboard.putNumber(COLLECTION_ROOT + "Expected Y (m)", 0.0);
+            Dashboard.putNumber(COLLECTION_ROOT + "Expected Heading (deg)", 0.0);
+            Dashboard.putNumber(COLLECTION_ROOT + "Capture Duration (s)", 10.0);
+            Dashboard.putBoolean(COLLECTION_ROOT + "Start Logging", false);
+            Dashboard.putBoolean(COLLECTION_ROOT + "Stop Logging", false);
+            Dashboard.putBoolean(COLLECTION_ROOT + "Logging Active", false);
+            Dashboard.putNumber(COLLECTION_ROOT + "Elapsed (s)", 0.0);
+            Dashboard.putString(COLLECTION_ROOT + "Current Trial Id", "");
+            Dashboard.putString(COLLECTION_ROOT + "Current Log File", "");
+            Dashboard.putString(COLLECTION_ROOT + "Status", "Idle");
         }
 
         void updateControlState() {
-            if (SmartDashboard.getBoolean(COLLECTION_ROOT + "Start Logging", false)) {
-                SmartDashboard.putBoolean(COLLECTION_ROOT + "Start Logging", false);
+            if (Dashboard.getBoolean(COLLECTION_ROOT + "Start Logging", false)) {
+                Dashboard.putBoolean(COLLECTION_ROOT + "Start Logging", false);
                 startTrial();
             }
 
-            if (SmartDashboard.getBoolean(COLLECTION_ROOT + "Stop Logging", false)) {
-                SmartDashboard.putBoolean(COLLECTION_ROOT + "Stop Logging", false);
+            if (Dashboard.getBoolean(COLLECTION_ROOT + "Stop Logging", false)) {
+                Dashboard.putBoolean(COLLECTION_ROOT + "Stop Logging", false);
                 stopTrial("Stopped from dashboard");
             }
 
             if (loggingActive) {
                 double elapsed = nowSeconds() - trialStartTimestampSec;
-                SmartDashboard.putNumber(COLLECTION_ROOT + "Elapsed (s)", elapsed);
+                Dashboard.putNumber(COLLECTION_ROOT + "Elapsed (s)", elapsed);
 
-                double durationSeconds = SmartDashboard.getNumber(COLLECTION_ROOT + "Capture Duration (s)", 10.0);
+                double durationSeconds = Dashboard.getNumber(COLLECTION_ROOT + "Capture Duration (s)", 10.0);
                 if (durationSeconds > 0.0 && elapsed >= durationSeconds) {
                     stopTrial("Capture duration reached");
                 }
@@ -534,9 +533,9 @@ public class PhotonVisionIO implements VisionIO {
         PhotonTrackedTarget bestTarget = result.hasTargets() ? result.getBestTarget() : null;
         Pose2d pose2d = estimatedPose.map(pose -> pose.estimatedPose.toPose2d()).orElse(null);
 
-        double expectedX = SmartDashboard.getNumber(COLLECTION_ROOT + "Expected X (m)", 0.0);
-        double expectedY = SmartDashboard.getNumber(COLLECTION_ROOT + "Expected Y (m)", 0.0);
-        double expectedHeadingDeg = SmartDashboard.getNumber(COLLECTION_ROOT + "Expected Heading (deg)", 0.0);
+        double expectedX = Dashboard.getNumber(COLLECTION_ROOT + "Expected X (m)", 0.0);
+        double expectedY = Dashboard.getNumber(COLLECTION_ROOT + "Expected Y (m)", 0.0);
+        double expectedHeadingDeg = Dashboard.getNumber(COLLECTION_ROOT + "Expected Heading (deg)", 0.0);
         double estimatedX = pose2d != null ? pose2d.getX() : Double.NaN;
         double estimatedY = pose2d != null ? pose2d.getY() : Double.NaN;
         double estimatedZ = estimatedPose.map(pose -> pose.estimatedPose.getZ()).orElse(Double.NaN);
@@ -564,8 +563,8 @@ public class PhotonVisionIO implements VisionIO {
             try {
                 writer.write(csvRow(
                     trialId,
-                    SmartDashboard.getString(COLLECTION_ROOT + "Trial Label", ""),
-                    SmartDashboard.getString(COLLECTION_ROOT + "Trial Notes", ""),
+                    Dashboard.getString(COLLECTION_ROOT + "Trial Label", ""),
+                    Dashboard.getString(COLLECTION_ROOT + "Trial Notes", ""),
                     nowSeconds() - trialStartTimestampSec,
                     result.getTimestampSeconds(),
                     camera.name,
@@ -623,11 +622,11 @@ public class PhotonVisionIO implements VisionIO {
             }
 
             loggingActive = true;
-            SmartDashboard.putBoolean(COLLECTION_ROOT + "Logging Active", true);
-            SmartDashboard.putNumber(COLLECTION_ROOT + "Elapsed (s)", 0.0);
-            SmartDashboard.putString(COLLECTION_ROOT + "Current Trial Id", trialId);
-            SmartDashboard.putString(COLLECTION_ROOT + "Current Log File", activeLogPath.toString());
-            SmartDashboard.putString(COLLECTION_ROOT + "Status", "Logging");
+            Dashboard.putBoolean(COLLECTION_ROOT + "Logging Active", true);
+            Dashboard.putNumber(COLLECTION_ROOT + "Elapsed (s)", 0.0);
+            Dashboard.putString(COLLECTION_ROOT + "Current Trial Id", trialId);
+            Dashboard.putString(COLLECTION_ROOT + "Current Log File", activeLogPath.toString());
+            Dashboard.putString(COLLECTION_ROOT + "Status", "Logging");
         }
 
         private void stopTrial(String reason) {
@@ -643,8 +642,8 @@ public class PhotonVisionIO implements VisionIO {
             }
 
             loggingActive = false;
-            SmartDashboard.putBoolean(COLLECTION_ROOT + "Logging Active", false);
-            SmartDashboard.putString(COLLECTION_ROOT + "Status", reason);
+            Dashboard.putBoolean(COLLECTION_ROOT + "Logging Active", false);
+            Dashboard.putString(COLLECTION_ROOT + "Status", reason);
         }
 
         private static Path createLogPath(String trialId) {

@@ -1,7 +1,7 @@
 package frc.robot.utility;
 
-import static edu.wpi.first.units.Units.Seconds;
-import static edu.wpi.first.units.Units.Volts;
+import static org.wpilib.units.Units.Seconds;
+import static org.wpilib.units.Units.Volts;
 
 import java.lang.StackWalker.Option;
 import java.util.Optional;
@@ -9,15 +9,15 @@ import java.util.Optional;
 import com.ctre.phoenix6.SignalLogger;
 import com.ctre.phoenix6.controls.VoltageOut;
 
-import edu.wpi.first.units.measure.Time;
-import edu.wpi.first.wpilibj2.command.Command;
-import edu.wpi.first.wpilibj2.command.Commands;
-import edu.wpi.first.wpilibj2.command.RunCommand;
-import edu.wpi.first.wpilibj2.command.SequentialCommandGroup;
-import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
-import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine.Config;
-import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine.Direction;
-import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine.Mechanism;
+import org.wpilib.units.measure.Time;
+import org.wpilib.command2.Command;
+import org.wpilib.command2.Commands;
+import org.wpilib.command2.RunCommand;
+import org.wpilib.command2.SequentialCommandGroup;
+import org.wpilib.command2.sysid.SysIdRoutine;
+import org.wpilib.command2.sysid.SysIdRoutine.Config;
+import org.wpilib.command2.sysid.SysIdRoutine.Direction;
+import org.wpilib.command2.sysid.SysIdRoutine.Mechanism;
 import frc.robot.subsystems.turret.Flywheel;
 import frc.robot.subsystems.turret.Turret;
 
@@ -85,22 +85,22 @@ public class SysIDUtil {
                                         new RunCommand(() -> m_flywheel.get().setSpeed(0), m_flywheel.get())
                                                         .until(() -> Math.abs(m_flywheel.get().getSpeed()) < 50),
 
-                                        sysIdDynamic(Direction.kForward),
+                                        sysIdDynamic(Direction.FORWARD),
 
                                         new RunCommand(() -> m_flywheel.get().setSpeed(0), m_flywheel.get())
                                                         .until(() -> Math.abs(m_flywheel.get().getSpeed()) < 50),
 
-                                        sysIdDynamic(Direction.kReverse),
+                                        sysIdDynamic(Direction.REVERSE),
 
                                         new RunCommand(() -> m_flywheel.get().setSpeed(0), m_flywheel.get())
                                                         .until(() -> Math.abs(m_flywheel.get().getSpeed()) < 50),
 
-                                        sysIdQuasistatic(Direction.kForward),
+                                        sysIdQuasistatic(Direction.FORWARD),
 
                                         new RunCommand(() -> m_flywheel.get().setSpeed(0), m_flywheel.get())
                                                         .until(() -> Math.abs(m_flywheel.get().getSpeed()) < 50),
 
-                                        sysIdQuasistatic(Direction.kReverse),
+                                        sysIdQuasistatic(Direction.REVERSE),
 
                                         new RunCommand(() -> m_flywheel.get().setSpeed(0), m_flywheel.get())
                                                         .until(() -> Math.abs(m_flywheel.get().getSpeed()) < 50),
@@ -116,22 +116,22 @@ public class SysIDUtil {
                                         new RunCommand(() -> m_turret.get().setSpeed(0), m_turret.get())
                                                         .until(() -> Math.abs(m_turret.get().getSpeed()) < 50),
 
-                                        sysIdDynamic(Direction.kForward),
+                                        sysIdDynamic(Direction.FORWARD),
 
                                         new RunCommand(() -> m_turret.get().setSpeed(0), m_turret.get())
                                                         .until(() -> Math.abs(m_turret.get().getSpeed()) < 50),
 
-                                        sysIdDynamic(Direction.kReverse),
+                                        sysIdDynamic(Direction.REVERSE),
 
                                         new RunCommand(() -> m_turret.get().setSpeed(0), m_turret.get())
                                                         .until(() -> Math.abs(m_turret.get().getSpeed()) < 50),
 
-                                        sysIdQuasistatic(Direction.kForward),
+                                        sysIdQuasistatic(Direction.FORWARD),
 
                                         new RunCommand(() -> m_turret.get().setSpeed(0), m_turret.get())
                                                         .until(() -> Math.abs(m_turret.get().getSpeed()) < 50),
 
-                                        sysIdQuasistatic(Direction.kReverse),
+                                        sysIdQuasistatic(Direction.REVERSE),
 
                                         new RunCommand(() -> m_turret.get().setSpeed(0), m_turret.get())
                                                         .until(() -> Math.abs(m_turret.get().getSpeed()) < 50),

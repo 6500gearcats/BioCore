@@ -1,25 +1,29 @@
 package frc.robot;
 
-import static edu.wpi.first.units.Units.Meter;
+import static org.wpilib.units.Units.Meter;
 
 import java.util.Optional;
 
-import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.geometry.Pose3d;
-import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.geometry.Translation2d;
-import edu.wpi.first.math.geometry.Transform2d;
-import edu.wpi.first.math.kinematics.ChassisSpeeds;
-import edu.wpi.first.networktables.NetworkTableInstance;
-import edu.wpi.first.networktables.StructPublisher;
-import edu.wpi.first.units.measure.Distance;
-import edu.wpi.first.wpilibj.DriverStation;
-import edu.wpi.first.wpilibj.DriverStation.Alliance;
-import edu.wpi.first.wpilibj.XboxController;
-import edu.wpi.first.wpilibj.smartdashboard.Field2d;
-import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
-import edu.wpi.first.wpilibj.util.Color;
-import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Pose3d;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.geometry.Translation2d;
+import org.wpilib.math.geometry.Transform2d;
+import org.wpilib.math.kinematics.ChassisVelocities;
+import org.wpilib.networktables.NetworkTableInstance;
+import org.wpilib.networktables.StructPublisher;
+import org.wpilib.units.measure.Distance;
+import org.wpilib.driverstation.MatchState;
+import org.wpilib.driverstation.RobotState;
+import org.wpilib.driverstation.Alliance;
+import org.wpilib.driverstation.MatchType;
+import org.wpilib.driverstation.DriverStationErrors;
+import org.wpilib.driverstation.Alliance;
+import org.wpilib.driverstation.XboxController;
+import org.wpilib.smartdashboard.Field2d;
+import frc.robot.utility.Dashboard;
+import org.wpilib.util.Color;
+import org.wpilib.command2.button.CommandXboxController;
 import frc.robot.subsystems.turret.TurretConstants;
 import frc.robot.subsystems.CommandSwerveDrivetrain;
 import frc.robot.subsystems.turret.Flywheel;
@@ -74,7 +78,7 @@ public final class RobotStateMachine {
 
     private CommandSwerveDrivetrain drivetrain;
 
-    private Alliance alliance = Alliance.Blue; // Default
+    private Alliance alliance = Alliance.BLUE; // Default
 
     private final StructPublisher<Pose2d> posePublisher = NetworkTableInstance.getDefault()
             .getTable("StateMachine")
@@ -103,8 +107,8 @@ public final class RobotStateMachine {
         m_Turret = new Turret(this);
         m_hood = new Hood(this);
 
-        SmartDashboard.putString("RobotState", state.toString());
-        SmartDashboard.putString("FieldZone", currentZone.toString());
+        Dashboard.putString("RobotState", state.toString());
+        Dashboard.putString("FieldZone", currentZone.toString());
     }
 
     public Flywheel getFlywheel() {
@@ -147,10 +151,10 @@ public final class RobotStateMachine {
     public void periodic() {
         reqShooterSpeed = m_Flywheel.getReqSpeed();
         shooterSpeed = m_Flywheel.getSpeed();
-        SmartDashboard.putBoolean("Driver Connected", joystick.isConnected());
-        SmartDashboard.putBoolean("Gunner Connected", m_gunner.isConnected());
-        SmartDashboard.putBoolean("ductTapeCorrections", ductTapeCorrection);
-        gameData = DriverStation.getGameSpecificMessage();
+        Dashboard.putBoolean("Driver Connected", joystick.getHID().isConnected());
+        Dashboard.putBoolean("Gunner Connected", m_gunner.isConnected());
+        Dashboard.putBoolean("ductTapeCorrections", ductTapeCorrection);
+        gameData = MatchState.getGameData().orElse("");
         alliance = getAlliance();
         checkAlliance();
         refreshPoseFromVision();
@@ -172,25 +176,25 @@ public final class RobotStateMachine {
         // Rotation2d.fromDegrees(m_Turret.getConvertedTurretPosition())));
 
         turretPosePublisher.set(turretPose);
-        SmartDashboard.putString("Yall we're switching", exampleColor.toHexString());
+        Dashboard.putString("Yall we're switching", exampleColor.toHexString());
         newPostedValue();
-        SmartDashboard.putString("RobotState", state.toString());
-        SmartDashboard.putString("FieldZone", currentZone.toString());
-        SmartDashboard.putBoolean("IsActive", isActive());
-        SmartDashboard.putNumber("Match Time", DriverStation.getMatchTime());
-        SmartDashboard.putNumber("distToTag2", distToTag());
-        SmartDashboard.putBoolean("isFacing", isFacingHub());
+        Dashboard.putString("RobotState", state.toString());
+        Dashboard.putString("FieldZone", currentZone.toString());
+        Dashboard.putBoolean("IsActive", isActive());
+        Dashboard.putNumber("Match Time", MatchState.getMatchTime());
+        Dashboard.putNumber("distToTag2", distToTag());
+        Dashboard.putBoolean("isFacing", isFacingHub());
         updateTargetPose();
 
         aimTargetField.getObject("Hub").setPose(HubPose);
         aimTargetField.getObject("Motion Compensated Hub").setPose(targetPose);
 
-        SmartDashboard.putNumber("Hub X (m)", HubPose.getX());
-        SmartDashboard.putNumber("Hub Y (m)", HubPose.getY());
-        SmartDashboard.putNumber("Hub Heading (deg)", HubPose.getRotation().getDegrees());
-        SmartDashboard.putNumber("Motion Compensated Hub X (m)", targetPose.getX());
-        SmartDashboard.putNumber("Motion Compensated Hub Y (m)", targetPose.getY());
-        SmartDashboard.putNumber("Motion Compensated Hub Heading (deg)",
+        Dashboard.putNumber("Hub X (m)", HubPose.getX());
+        Dashboard.putNumber("Hub Y (m)", HubPose.getY());
+        Dashboard.putNumber("Hub Heading (deg)", HubPose.getRotation().getDegrees());
+        Dashboard.putNumber("Motion Compensated Hub X (m)", targetPose.getX());
+        Dashboard.putNumber("Motion Compensated Hub Y (m)", targetPose.getY());
+        Dashboard.putNumber("Motion Compensated Hub Heading (deg)",
                 targetPose.getRotation().getDegrees());
     }
 
@@ -218,7 +222,7 @@ public final class RobotStateMachine {
 
     private void checkAlliance() {
         // double allianceMulti = 1;
-        if (getAlliance() == Alliance.Red) {
+        if (getAlliance() == Alliance.RED) {
             Tag_POSE2D = Constants.APRIL_TAG_FIELD_LAYOUT.getTagPose(10).get();
         } else {
             Tag_POSE2D = Constants.APRIL_TAG_FIELD_LAYOUT.getTagPose(20).get();
@@ -254,15 +258,15 @@ public final class RobotStateMachine {
     }
 
     public void updateTargetPose() {
-        ChassisSpeeds speeds = getFieldSpeeds();
+        ChassisVelocities speeds = getFieldSpeeds();
         Optional<Pose2d> bestPose = getBestPoseTarget();
 
         if (speeds == null || bestPose.isEmpty()) {
             return;
         }
 
-        SmartDashboard.putNumber("VelX", speeds.vxMetersPerSecond);
-        SmartDashboard.putNumber("VelY", speeds.vyMetersPerSecond);
+        Dashboard.putNumber("VelX", speeds.vx);
+        Dashboard.putNumber("VelY", speeds.vy);
 
         Pose2d best = bestPose.get();
         Translation2d targetVector = best.getTranslation().minus(getTurretPose().getTranslation());
@@ -306,14 +310,14 @@ public final class RobotStateMachine {
                 turretVelocity.getX(),
                 turretVelocity.getY());
 
-        SmartDashboard.putNumber("TurretVelX", turretVelocity.getX());
-        SmartDashboard.putNumber("TurretVelY", turretVelocity.getY());
-        SmartDashboard.putNumber("RadialVelocity", radialVelocity);
-        SmartDashboard.putNumber("ShotDistance", distance);
-        SmartDashboard.putNumber("EffectiveShotDistance", effectiveDistance);
-        SmartDashboard.putNumber("ShotTOF", tof);
-        SmartDashboard.putNumber("ShotVelocity", shotVelocity);
-        SmartDashboard.putNumber("HoodRotation", hoodRotation);
+        Dashboard.putNumber("TurretVelX", turretVelocity.getX());
+        Dashboard.putNumber("TurretVelY", turretVelocity.getY());
+        Dashboard.putNumber("RadialVelocity", radialVelocity);
+        Dashboard.putNumber("ShotDistance", distance);
+        Dashboard.putNumber("EffectiveShotDistance", effectiveDistance);
+        Dashboard.putNumber("ShotTOF", tof);
+        Dashboard.putNumber("ShotVelocity", shotVelocity);
+        Dashboard.putNumber("HoodRotation", hoodRotation);
 
         // @formatter:off
         // %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -377,11 +381,11 @@ public final class RobotStateMachine {
         return m_Turret;
     }
 
-    public ChassisSpeeds getFieldSpeeds() {
+    public ChassisVelocities getFieldSpeeds() {
         if (drivetrain == null) {
             return null;
         }
-        return ChassisSpeeds.fromRobotRelativeSpeeds(getChassisSpeeds(), pose.getRotation());
+        return getChassisVelocities().toFieldRelative(pose.getRotation());
     }
 
     /**
@@ -391,19 +395,19 @@ public final class RobotStateMachine {
      * @param fieldSpeeds field-relative chassis speeds
      * @return field-relative turret-base velocity
      */
-    public Translation2d getTurretFieldVelocity(ChassisSpeeds fieldSpeeds) {
+    public Translation2d getTurretFieldVelocity(ChassisVelocities fieldSpeeds) {
         Translation2d turretOffset = TurretConstants.ROBOT_TO_TURRET_BASE.getTranslation()
                 .rotateBy(pose.getRotation());
         return new Translation2d(
-                fieldSpeeds.vxMetersPerSecond - fieldSpeeds.omegaRadiansPerSecond * turretOffset.getY(),
-                fieldSpeeds.vyMetersPerSecond + fieldSpeeds.omegaRadiansPerSecond * turretOffset.getX());
+                fieldSpeeds.vx - fieldSpeeds.omega * turretOffset.getY(),
+                fieldSpeeds.vy + fieldSpeeds.omega * turretOffset.getX());
     }
 
-    public ChassisSpeeds getChassisSpeeds() {
-        return drivetrain.getKinematics().toChassisSpeeds(
-                drivetrain.getModule(0).getCurrentState(), drivetrain.getModule(1).getCurrentState(),
-                drivetrain.getModule(2).getCurrentState(),
-                drivetrain.getModule(3).getCurrentState());
+    public ChassisVelocities getChassisVelocities() {
+        return drivetrain.getKinematics().toChassisVelocities(
+                drivetrain.getModule(0).getCurrentVelocity(), drivetrain.getModule(1).getCurrentVelocity(),
+                drivetrain.getModule(2).getCurrentVelocity(),
+                drivetrain.getModule(3).getCurrentVelocity());
     }
 
     public void resetVisionPose(Pose2d pose) {
@@ -556,9 +560,9 @@ public final class RobotStateMachine {
      * @return current state enum
      */
     public RobotState getState() {
-        double matchTime = DriverStation.getMatchTime();
+        double matchTime = MatchState.getMatchTime();
         double nextTargetTime = 0.0;
-        boolean isRed = alliance.equals(DriverStation.Alliance.Red);
+        boolean isRed = alliance.equals(Alliance.RED);
 
         // 1. Calculate the target time for the countdown
         // "R" Red and "B" Blue share the exact same schedule
@@ -586,7 +590,7 @@ public final class RobotStateMachine {
 
         // Sets the live countdown (prevents dropping below 0)
         double timeUntilSwitch = Math.max(0, matchTime - nextTargetTime);
-        SmartDashboard.putNumber("Time Until Switch", timeUntilSwitch);
+        Dashboard.putNumber("Time Until Switch", timeUntilSwitch);
 
         // 2. Main State Machine
         if (gameData.contains("R")) {
@@ -895,10 +899,10 @@ public final class RobotStateMachine {
         // trench, and in between is the neutral zone
         Alliance alliance = getAlliance();
         if (pose.getX() < 5.4) {
-            currentZone = alliance.equals(Alliance.Blue) ? FieldZone.ALLIANCE : FieldZone.OPPONENT;
+            currentZone = alliance.equals(Alliance.BLUE) ? FieldZone.ALLIANCE : FieldZone.OPPONENT;
             return currentZone;
         } else if (pose.getX() > 11.0) {
-            currentZone = alliance.equals(Alliance.Red) ? FieldZone.ALLIANCE : FieldZone.OPPONENT;
+            currentZone = alliance.equals(Alliance.RED) ? FieldZone.ALLIANCE : FieldZone.OPPONENT;
             return currentZone;
         } else {
             if (pose.getY() > 4.2) {
@@ -946,7 +950,7 @@ public final class RobotStateMachine {
     }
 
     public Alliance getAlliance() {
-        return DriverStation.getAlliance().isPresent() ? DriverStation.getAlliance().get() : Alliance.Blue;
+        return MatchState.getAlliance().isPresent() ? MatchState.getAlliance().get() : Alliance.BLUE;
     }
 
     public enum RobotState {
@@ -970,7 +974,7 @@ public final class RobotStateMachine {
             return Optional.of(HubPose);
         } else {
             // return feed position
-            if (getAlliance() == Alliance.Blue) {
+            if (getAlliance() == Alliance.BLUE) {
                 if (checkZone() == FieldZone.NEUTRAL_TOP) {
                     // top blue pose
                     return Optional.of(new Pose2d(4.0, 1.681, new Rotation2d()));

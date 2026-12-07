@@ -6,8 +6,8 @@ package frc.robot.subsystems;
 
 import com.ctre.phoenix6.hardware.TalonFX;
 
-import edu.wpi.first.wpilibj.DigitalInput;
-import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import org.wpilib.hardware.discrete.DigitalInput;
+import org.wpilib.command2.SubsystemBase;
 import frc.robot.Constants;
 
 public class Climber extends SubsystemBase {

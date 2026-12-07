@@ -4,17 +4,19 @@
 
 package frc.robot.subsystems.intake;
 
+import frc.robot.Constants;
+
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.controls.PositionVoltage;
 import com.ctre.phoenix6.hardware.TalonFX;
 
-import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
-import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import frc.robot.utility.Dashboard;
+import org.wpilib.command2.SubsystemBase;
 
 public class Intake extends SubsystemBase {
   /** Creates a new Intake. */
-  private final TalonFX m_intakeMotor = new TalonFX(IntakeConstants.kIntakeMotorID);
-  private final TalonFX m_intakeDeployMotor = new TalonFX(IntakeConstants.kIntakeDeployMotorID);
+  private final TalonFX m_intakeMotor = new TalonFX(IntakeConstants.kIntakeMotorID, Constants.MECHANISM_CAN_BUS);
+  private final TalonFX m_intakeDeployMotor = new TalonFX(IntakeConstants.kIntakeDeployMotorID, Constants.MECHANISM_CAN_BUS);
 
   private final PositionVoltage m_req = new PositionVoltage(0);
 
@@ -36,15 +38,15 @@ public class Intake extends SubsystemBase {
   @Override
   public void periodic() {
     // This method will be called once per scheduler run
-    SmartDashboard.putNumber("Deploy Pos", getDeployPos());
+    Dashboard.putNumber("Deploy Pos", getDeployPos());
   }
 
   public void setIntakeSpeed(double speed) {
-    m_intakeMotor.set(-speed);
+    m_intakeMotor.setThrottle(-speed);
   }
 
   public void deployIntake(double speed) {
-    m_intakeDeployMotor.set(speed);
+    m_intakeDeployMotor.setThrottle(speed);
   }
 
   public double getDeployPos() {

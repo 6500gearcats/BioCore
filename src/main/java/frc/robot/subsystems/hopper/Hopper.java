@@ -4,17 +4,19 @@
 
 package frc.robot.subsystems.hopper;
 
+import frc.robot.Constants;
+
 import com.ctre.phoenix6.hardware.TalonFX;
 
-import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import org.wpilib.command2.SubsystemBase;
 
 /**
  * Hopper subsystem that controls the indexer and kicker motors.
  */
 public class Hopper extends SubsystemBase {
   /** Creates a new Hopper. */
-  TalonFX m_hopperMotor = new TalonFX(HopperConstants.kIndexerMotorID);
-  TalonFX m_kickerMotor = new TalonFX(HopperConstants.kKickerMotorID);
+  TalonFX m_hopperMotor = new TalonFX(HopperConstants.kIndexerMotorID, Constants.MECHANISM_CAN_BUS);
+  TalonFX m_kickerMotor = new TalonFX(HopperConstants.kKickerMotorID, Constants.MECHANISM_CAN_BUS);
 
   public Hopper() {
   }
@@ -30,20 +32,20 @@ public class Hopper extends SubsystemBase {
    * @param kickerSpeed speed for the kicker motor
    */
   public void startAllMotors(double hopperSpeed, double kickerSpeed) {
-    m_hopperMotor.set(hopperSpeed);
-    m_kickerMotor.set(-kickerSpeed);
+    m_hopperMotor.setThrottle(hopperSpeed);
+    m_kickerMotor.setThrottle(-kickerSpeed);
   }
 
   public void stopAllMotors() {
-    m_hopperMotor.set(0);
-    m_kickerMotor.set(0);
+    m_hopperMotor.setThrottle(0);
+    m_kickerMotor.setThrottle(0);
   }
 
   public void setHopperSpeed(double speed) {
-    m_hopperMotor.set(speed);
+    m_hopperMotor.setThrottle(speed);
   }
 
   public void setKickerMotorSpeed(double speed) {
-    m_kickerMotor.set(-speed);
+    m_kickerMotor.setThrottle(-speed);
   }
 }

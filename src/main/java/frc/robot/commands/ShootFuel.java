@@ -6,10 +6,8 @@ package frc.robot.commands;
 
 import java.util.function.DoubleSupplier;
 
-import edu.wpi.first.hal.simulation.RoboRioDataJNI;
-import edu.wpi.first.util.sendable.Sendable;
-import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
-import edu.wpi.first.wpilibj2.command.Command;
+import org.wpilib.hardware.hal.simulation.RoboRioDataJNI;
+import org.wpilib.command2.Command;
 import frc.robot.Constants;
 import frc.robot.RobotStateMachine;
 import frc.robot.RobotStateMachine.FieldZone;
