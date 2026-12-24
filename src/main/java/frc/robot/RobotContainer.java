@@ -33,7 +33,7 @@ public class RobotContainer {
 
   public RobotContainer() {
     Vision vision = new Vision(drivetrain.getKinematics(), drivetrain.rotationSupplier(), drivetrain.modulePositionsSupplier(),
-        drivetrain.poseSupplier(), createCameras());
+        drivetrain.poseSupplier(), createCameras(ENABLE_VISION));
     drivetrain.configureAutoBuilder(vision::getEstimatedPose, vision::resetVisionPose);
     drivetrain.registerTelemetry(new Telemetry(maxSpeed)::telemeterize);
     drivetrain.setDefaultCommand(drivetrain.applyRequest(() -> driverRequest(RobotState.isTeleopEnabled(),
@@ -61,7 +61,10 @@ public class RobotContainer {
         .withRotationalRate(MathUtil.applyDeadband(-turn, DRIVER_DEADBAND) * MAX_ANGULAR_RATE * scale);
   }
 
-  private static VisionIO[] createCameras() {
+  static VisionIO[] createCameras(boolean enabled) {
+    if (!enabled) {
+      return new VisionIO[0];
+    }
     if (RobotBase.isSimulation()) {
       return new VisionIO[] {new PhotonVisionSimIO("photonvision", true, simulationProperties(),
           SIM_POSITION, SIM_ROTATION)};

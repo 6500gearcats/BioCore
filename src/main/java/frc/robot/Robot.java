@@ -1,5 +1,6 @@
 package frc.robot;
 
+import frc.robot.subsystems.vision.VisionConstants;
 import com.ctre.phoenix6.SignalLogger;
 import org.wpilib.net.PortForwarder;
 import org.wpilib.system.DataLogManager;
@@ -14,7 +15,9 @@ public class Robot extends TimedRobot {
       SignalLogger.setPath("media/sda1/ctre-logs");
     }
     container = new RobotContainer();
-    PortForwarder.add(5800, "photonvision.local", 5800);
+    if (VisionConstants.ENABLE_VISION) {
+      PortForwarder.add(5800, "photonvision.local", 5800);
+    }
     SignalLogger.start();
     DataLogManager.start();
   }

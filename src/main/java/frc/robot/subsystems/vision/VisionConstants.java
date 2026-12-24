@@ -13,6 +13,7 @@ import org.wpilib.math.util.Units;
 import org.photonvision.simulation.SimCameraProperties;
 
 public final class VisionConstants {
+  public static final boolean ENABLE_VISION = false;
   private VisionConstants() {}
 
   // The layout of the AprilTags on the field

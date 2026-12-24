@@ -1,5 +1,7 @@
 package frc.robot;
 
+import frc.robot.generated.TunerConstants;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 import org.wpilib.command2.button.CommandXboxController;
@@ -33,6 +35,24 @@ class BaselineTest {
   private static SwerveDriveKinematics testKinematics() {
     return new SwerveDriveKinematics(new Translation2d(.3, .3), new Translation2d(.3, -.3),
         new Translation2d(-.3, .3), new Translation2d(-.3, -.3));
+  }
+
+  @Test
+  void trogdorUsesCalibratedModulesAndPigeon() {
+    assertEquals(30, TunerConstants.DrivetrainConstants.Pigeon2Id);
+    var modules = java.util.List.of(TunerConstants.FrontLeft, TunerConstants.FrontRight,
+        TunerConstants.BackLeft, TunerConstants.BackRight);
+    double[] offsets = {0.0810546875, 0.03759765625, 0.21826171875, 0.080322265625};
+    int[] driveIds = {3, 0, 2, 1};
+    for (int i = 0; i < modules.size(); i++) {
+      var module = modules.get(i);
+      assertEquals(driveIds[i], module.DriveMotorId);
+      assertEquals(driveIds[i] + 4, module.SteerMotorId);
+      assertEquals(driveIds[i] + 8, module.EncoderId);
+      assertEquals(offsets[i], module.EncoderOffset, 1e-10);
+      assertEquals(i < 2 ? 0.276225 : -0.276225, module.LocationX, 1e-9);
+      assertEquals(i % 2 == 0 ? 0.276225 : -0.276225, module.LocationY, 1e-9);
+    }
   }
 
   @Test
@@ -116,7 +136,9 @@ class BaselineTest {
     for (int i = 0; i < wheels.length; i++) {
       wheels[i] = new SwerveModulePosition();
     }
-    var vision = new Vision(testKinematics(), () -> Rotation2d.ZERO, () -> wheels, Pose2d::new);
+    var cameras = RobotContainer.createCameras(false);
+    assertEquals(0, cameras.length);
+    var vision = new Vision(testKinematics(), () -> Rotation2d.ZERO, () -> wheels, Pose2d::new, cameras);
     try {
       var start = new Pose2d(3, 4, Rotation2d.CCW_90DEG);
       vision.resetVisionPose(start);
