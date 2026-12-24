@@ -102,3 +102,13 @@ jar {
 tasks.withType(JavaCompile) {
     options.compilerArgs.add '-XDstringConcat=inline'
 }
+
+// GradleRIO moves modular jars off the classpath. IntelliJ otherwise imports
+// WPILib as runtime-only, so expose the full compile classpath during sync.
+if (providers.systemProperty("idea.sync.active").getOrElse("false") == "true") {
+    sourceSets.each { sourceSet ->
+        tasks.named(sourceSet.compileJavaTaskName, JavaCompile) {
+            classpath = sourceSet.compileClasspath
+        }
+    }
+}
