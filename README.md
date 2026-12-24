@@ -8,8 +8,8 @@ Run `git branch --show-current` and download the release for your branch. Each b
 
 | Branch | WPILib installer |
 | --- | --- |
-| `trogdor/mq/wpi-beta` | [2027 Beta 1 (2027.1-1.0-beta)](https://github.com/wpilibsuite/allwpilib/releases/tag/v2027.1-1.0-beta) |
-| `main` or `trogdor/main` | [2027 Alpha 8 (2027.0.0-alpha-8)](https://github.com/wpilibsuite/allwpilib/releases/tag/v2027.0.0-alpha-8) |
+| `trogdor/main` or `trogdor/mq/wpi-beta` | [2027 Beta 1 (2027.1-1.0-beta)](https://github.com/wpilibsuite/allwpilib/releases/tag/v2027.1-1.0-beta) |
+| `main` | [2027 Alpha 8 (2027.0.0-alpha-8)](https://github.com/wpilibsuite/allwpilib/releases/tag/v2027.0.0-alpha-8) |
 
 ## Download and install
 
@@ -25,9 +25,9 @@ Run `./gradlew build` from the repository root with `JAVA_HOME` set to the bundl
 On macOS, use the command that matches your branch.
 
 ```sh
-# Trogdor Beta 1
+# trogdor/main and trogdor/mq/wpi-beta (Beta 1)
 JAVA_HOME="$HOME/wpilib/2027/jdk/25" ./gradlew build
 
-# Alpha 8 (the installer uses the 2027_alpha7 directory)
+# main (Alpha 8 uses the 2027_alpha7 directory)
 JAVA_HOME="$HOME/.wpilib/2027_alpha7/jdk" ./gradlew build
 ```
