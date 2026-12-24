@@ -15,7 +15,9 @@ import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.kinematics.SwerveModulePosition;
 import org.wpilib.driverstation.RobotState;
-import org.wpilib.driverstation.internal.DriverStationBackend;
+import com.ctre.phoenix6.swerve.SwerveModuleConstants.DriveMotorArrangement;
+import com.ctre.phoenix6.swerve.SwerveModuleConstants.SteerFeedbackType;
+import com.ctre.phoenix6.swerve.SwerveModuleConstants.SteerMotorArrangement;
 import org.wpilib.simulation.DriverStationSim;
 import org.wpilib.command2.CommandScheduler;
 import org.wpilib.math.geometry.Translation2d;
@@ -39,13 +41,16 @@ class BaselineTest {
 
   @Test
   void trogdorUsesCalibratedModulesAndPigeon() {
-    assertEquals(30, TunerConstants.DrivetrainConstants.Pigeon2Id);
+    assertEquals(30, TunerConstants.DrivetrainConstants.PigeonId);
     var modules = java.util.List.of(TunerConstants.FrontLeft, TunerConstants.FrontRight,
         TunerConstants.BackLeft, TunerConstants.BackRight);
     double[] offsets = {0.0810546875, 0.03759765625, 0.21826171875, 0.080322265625};
     int[] driveIds = {3, 0, 2, 1};
     for (int i = 0; i < modules.size(); i++) {
       var module = modules.get(i);
+      assertEquals(SteerFeedbackType.FusedCANcoder, module.FeedbackSource);
+      assertEquals(DriveMotorArrangement.TalonFX_Integrated_KrakenX60, module.DriveMotorType);
+      assertEquals(SteerMotorArrangement.TalonFX_Integrated_KrakenX44, module.SteerMotorType);
       assertEquals(driveIds[i], module.DriveMotorId);
       assertEquals(driveIds[i] + 4, module.SteerMotorId);
       assertEquals(driveIds[i] + 8, module.EncoderId);
@@ -72,7 +77,7 @@ class BaselineTest {
   @BeforeAll
   static void initializeHal() {
     assertTrue(HAL.initialize());
-    DriverStationBackend.observeUserProgramStarting();
+    RobotState.observeUserProgramStarting();
     TelemetryRegistry.registerBackend("", new DiscardTelemetryBackend());
   }
 

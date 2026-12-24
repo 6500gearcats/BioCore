@@ -28,12 +28,12 @@ public class Robot extends TimedRobot {
   }
 
   @Override
-  public void autonomousInit() {
+  public void autonomousStart() {
     container.resetHeading();
   }
 
   @Override
-  public void utilityInit() {
+  public void utilityStart() {
     CommandScheduler.getInstance().cancelAll();
   }
 }

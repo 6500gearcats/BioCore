@@ -108,7 +108,7 @@ public class Turret extends SubsystemBase {
     Dashboard.putNumber("Turret Position", getConvertedTurretPosition());
     Dashboard.putNumber("Turret Absolute Position (rotations)", absolutePositionRotations);
     Dashboard.putNumber("Turret Absolute Position (degrees)", absolutePositionRotations * -360.0);
-    Dashboard.putBoolean("Turret Encoder Connected", isEncoderFeedbackReady());
+    Dashboard.putBoolean("Turret QuadratureEncoder Connected", isEncoderFeedbackReady());
     Dashboard.putNumber("Robot Rot in Deg", robotStateMachine.getPose().getRotation().getDegrees());
 
     if (!isEncoderFeedbackReady()) {

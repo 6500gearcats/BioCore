@@ -18,7 +18,7 @@ import org.wpilib.math.geometry.Rotation3d;
 import org.wpilib.math.geometry.Transform3d;
 import org.wpilib.math.kinematics.SwerveModulePosition;
 import org.wpilib.math.numbers.N3;
-import org.wpilib.math.util.Units;
+import org.wpilib.math.util.UnitConversions;
 import org.wpilib.framework.RobotBase;
 import org.wpilib.smartdashboard.Field2d;
 import frc.robot.utility.Dashboard;
@@ -49,14 +49,14 @@ public class Vision extends SubsystemBase {
    * This matrix is in the form [x, y, theta]ᵀ, with units in meters and radians,
    * then meters.
    */
-  private static final Vector<N3> m_stateStndDev = VecBuilder.fill(0.1, 0.1, Units.degreesToRadians(0.1));
+  private static final Vector<N3> m_stateStndDev = VecBuilder.fill(0.1, 0.1, UnitConversions.degreesToRadians(0.1));
 
   /*
    * The Standard Deviation for the Vsion Measurements (i,e. NOSIE);
    * Increase numbers to trust mesurements from Vision less.
    * This matrix is in the form [x, y, theta]ᵀ, with units in meters and radians.
    */
-  private static final Vector<N3> m_visionStndDev = VecBuilder.fill(0.1, 0.1, Units.degreesToRadians(0.1));
+  private static final Vector<N3> m_visionStndDev = VecBuilder.fill(0.1, 0.1, UnitConversions.degreesToRadians(0.1));
 
   private final VisionIO[] io;
 

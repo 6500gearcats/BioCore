@@ -97,7 +97,7 @@ public class Hood extends SubsystemBase {
     // Dashboard.putNumber("Hood Position (rotations)", posSignal);
     Dashboard.putNumber("Hood Absolute Position (degrees)", absolutePositionRotations * 360.0);
     Dashboard.putNumber("Hood motor Position", targetPosition);
-    Dashboard.putBoolean("Hood Encoder Connected", encoderConnected);
+    Dashboard.putBoolean("Hood QuadratureEncoder Connected", encoderConnected);
     Dashboard.putBoolean("Hood At Lower Limit", isAtLowerLimit(absolutePositionRotations));
     Dashboard.putBoolean("Hood At Upper Limit", isAtUpperLimit(absolutePositionRotations));
   }

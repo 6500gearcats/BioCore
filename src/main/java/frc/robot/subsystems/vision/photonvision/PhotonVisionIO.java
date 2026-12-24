@@ -29,7 +29,7 @@ import org.wpilib.math.geometry.Transform3d;
 import org.wpilib.math.geometry.Translation3d;
 import org.wpilib.math.numbers.N1;
 import org.wpilib.math.numbers.N3;
-import org.wpilib.math.util.Units;
+import org.wpilib.math.util.UnitConversions;
 import org.wpilib.system.Filesystem;
 import org.wpilib.smartdashboard.Field2d;
 import frc.robot.utility.Dashboard;
@@ -133,7 +133,7 @@ public class PhotonVisionIO implements VisionIO {
                     0,
                     0,
                     0,
-                    Units.degreesToRadians(result.getBestTarget().getPitch()));
+                    UnitConversions.degreesToRadians(result.getBestTarget().getPitch()));
         }
         return range;
     }
@@ -216,7 +216,7 @@ public class PhotonVisionIO implements VisionIO {
                             0,
                             0,
                             0,
-                            Units.degreesToRadians(target.getPitch()));
+                            UnitConversions.degreesToRadians(target.getPitch()));
                     return range;
                 }
             }

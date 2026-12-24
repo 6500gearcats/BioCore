@@ -9,7 +9,7 @@ import org.wpilib.math.geometry.Rotation3d;
 import org.wpilib.math.geometry.Translation3d;
 import org.wpilib.math.numbers.N1;
 import org.wpilib.math.numbers.N3;
-import org.wpilib.math.util.Units;
+import org.wpilib.math.util.UnitConversions;
 import org.photonvision.simulation.SimCameraProperties;
 
 public final class VisionConstants {
@@ -23,8 +23,8 @@ public final class VisionConstants {
   // correction rate
   // ! (Fake values. Experiment and determine estimation noise on an actual
   // robot.)
-  public static final Matrix<N3, N1> kSingleTagStdDevs = VecBuilder.fill(.5, .5, Units.degreesToRadians(20));
-  public static final Matrix<N3, N1> kMultiTagStdDevs = VecBuilder.fill(.5, .5, Units.degreesToRadians(5));
+  public static final Matrix<N3, N1> kSingleTagStdDevs = VecBuilder.fill(.5, .5, UnitConversions.degreesToRadians(20));
+  public static final Matrix<N3, N1> kMultiTagStdDevs = VecBuilder.fill(.5, .5, UnitConversions.degreesToRadians(5));
 
   public static final String LEFT_CAM_NAME = "left";
   public static final Translation3d LEFT_CAM_POSITION = new Translation3d(-0.2984, 0.3175, 0.3175);

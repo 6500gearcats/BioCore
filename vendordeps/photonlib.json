@@ -1,9 +1,9 @@
 {
   "fileName": "photonlib.json",
   "name": "photonlib",
-  "version": "dev-v2027.0.0-alpha-2-90-g36248706",
+  "version": "dev-v2027.0.0-alpha-2-111-g84ebe057",
   "uuid": "515fe07e-bfc6-11fa-b3de-0242ac130004",
-  "wpilibYear": "2027_alpha7",
+  "wpilibVersion": "2027.1-1",
   "mavenUrls": [
     "https://maven.photonvision.org/repository/internal",
     "https://maven.photonvision.org/repository/snapshots"
@@ -13,7 +13,7 @@
     {
       "groupId": "org.photonvision",
       "artifactId": "photontargeting-cpp",
-      "version": "dev-v2027.0.0-alpha-2-90-g36248706",
+      "version": "dev-v2027.0.0-alpha-2-111-g84ebe057",
       "skipInvalidPlatforms": true,
       "isJar": false,
       "validPlatforms": [
@@ -41,7 +41,7 @@
     {
       "groupId": "org.photonvision",
       "artifactId": "photonlib-cpp",
-      "version": "dev-v2027.0.0-alpha-2-90-g36248706",
+      "version": "dev-v2027.0.0-alpha-2-111-g84ebe057",
       "libName": "photonlib",
       "headerClassifier": "headers",
       "sharedLibrary": true,
@@ -56,7 +56,7 @@
     {
       "groupId": "org.photonvision",
       "artifactId": "photontargeting-cpp",
-      "version": "dev-v2027.0.0-alpha-2-90-g36248706",
+      "version": "dev-v2027.0.0-alpha-2-111-g84ebe057",
       "libName": "photontargeting",
       "headerClassifier": "headers",
       "sharedLibrary": true,
@@ -73,12 +73,12 @@
     {
       "groupId": "org.photonvision",
       "artifactId": "photonlib-java",
-      "version": "dev-v2027.0.0-alpha-2-90-g36248706"
+      "version": "dev-v2027.0.0-alpha-2-111-g84ebe057"
     },
     {
       "groupId": "org.photonvision",
       "artifactId": "photontargeting-java",
-      "version": "dev-v2027.0.0-alpha-2-90-g36248706"
+      "version": "dev-v2027.0.0-alpha-2-111-g84ebe057"
     }
   ]
 }

@@ -4,7 +4,6 @@
 
 package frc.robot.commands;
 
-import org.wpilib.hardware.hal.simulation.RoboRioDataJNI;
 import org.wpilib.command2.Command;
 import frc.robot.RobotStateMachine;
 import frc.robot.RobotStateMachine.FieldZone;

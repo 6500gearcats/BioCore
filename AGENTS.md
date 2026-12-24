@@ -2,15 +2,15 @@
 
 ## Project Structure & Module Organization
 
-This is Team 6500’s SystemCore port of its 2026 FRC robot project, built with JDK 25 and WPILib 2027 Alpha 8. Robot code lives in `src/main/java/frc/robot/`. Start with `Robot.java` for lifecycle hooks and `RobotContainer.java` for controller bindings and autonomous setup. Put command implementations in `commands/`, mechanism and vision code in `subsystems/`, and shared helpers in `utility/`. CTRE swerve configuration lives in `generated/TunerConstants.java`.
+This is Team 6500’s SystemCore port of its 2026 FRC robot project, built with JDK 25 and WPILib 2027.1-1.0-beta. Robot code lives in `src/main/java/frc/robot/`. Start with `Robot.java` for lifecycle hooks and `RobotContainer.java` for controller bindings and autonomous setup. Put command implementations in `commands/`, mechanism and vision code in `subsystems/`, and shared helpers in `utility/`. CTRE swerve configuration lives in `generated/TunerConstants.java`.
 
-The active robot wires only swerve drive and vision. Each subsystem keeps its hardware and tuning values in a neighboring constants file. PathPlanner reads and resets the vision estimator’s fused pose. Autonomous idles by default. The Fused pose field under `/Telemetry` overlays the simulated drivetrain pose in simulation. Each configured camera reports connection status and accepted estimate age in seconds under Vision (-1 until its first estimate). Game-specific mechanisms and routines remain available as season references.
+Trogdor uses swerve and wheel/gyro odometry with cameras disabled by default. Each subsystem keeps its hardware and tuning values in a neighboring constants file. PathPlanner reads and resets the vision estimator’s fused pose. Autonomous idles by default. The Fused pose field under `/Telemetry` overlays the simulated drivetrain pose in simulation. Each configured camera reports connection status and accepted estimate age in seconds under Vision (-1 until its first estimate). Game-specific mechanisms and routines remain available as season references.
 
 Deployable assets live in `src/main/deploy/`, including the active PathPlanner configuration under `pathplanner/`. Archived autos, paths, and Choreo trajectories live under `archive/2026/`. Vendor dependency manifests live in `vendordeps/`. Tests belong in `src/test/java/`.
 
 ## Build, Test, and Development Commands
 
-Import with the Gradle wrapper and set the IDE’s Gradle JVM to the bundled WPILib JDK 25. On macOS, run `JAVA_HOME="$HOME/.wpilib/2027_alpha7/jdk" ./gradlew build` from the project root. On Windows, use `gradlew.bat`.
+Import with the Gradle wrapper and set the IDE’s Gradle JVM to the bundled WPILib JDK 25. On macOS, run `JAVA_HOME="$HOME/wpilib/2027/jdk/25" ./gradlew build` from the project root. On Windows, use `gradlew.bat`.
 
 - `./gradlew build` compiles the code, runs configured checks, and builds the robot JAR.
 - `./gradlew test` runs the JUnit test task.

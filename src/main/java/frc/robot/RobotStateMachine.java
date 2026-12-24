@@ -365,8 +365,8 @@ public final class RobotStateMachine {
 
     public double getTOF(double dist) {
         // Apx launch angle is 65 deg
-        // double shootAng = Units.degreesToRadians(65);
-        // double dh = Units.inchesToMeters(52 - 19);
+        // double shootAng = UnitConversions.degreesToRadians(65);
+        // double dh = UnitConversions.inchesToMeters(52 - 19);
         // double term = Math.pow(shotVelocity, 2) * Math.pow(Math.sin(shootAng), 2) -
         // (2 * 9.8 * dh);
         // double safeTerm = Math.max(0.0, term);
