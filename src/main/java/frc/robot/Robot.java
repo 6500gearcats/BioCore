@@ -11,15 +11,15 @@ public class Robot extends TimedRobot {
   private final RobotContainer container;
 
   public Robot() {
+    DataLogManager.start();
     if (isReal()) {
-      SignalLogger.setPath("media/sda1/ctre-logs");
+      SignalLogger.setPath(DataLogManager.getLogDir());
     }
     container = new RobotContainer();
     if (VisionConstants.ENABLE_VISION) {
       PortForwarder.add(5800, "photonvision.local", 5800);
     }
     SignalLogger.start();
-    DataLogManager.start();
   }
 
   @Override
